@@ -35,3 +35,24 @@ def return_index_position(header: list):
         indices[columna] = indice
 
     return indices
+
+
+#ejercicio 2.E
+def columnas_valores_nul(dataset_actual):
+    columnas = set() #conjunto para anotar las columnas con valores nulos, y que estas no se repitan
+    with open(dataset_actual["PATH"], "r", encoding=(dataset_actual["encoding"])) as dataset:
+        csv_reader = csv.reader(dataset, delimiter=(dataset_actual["separador"]))
+
+        header = next(csv_reader)  #me guardo los nombres de cada columna
+
+        for fila in csv_reader : #recorro fila las  filas
+            for num,valor in  enumerate(fila):  #recorro cada columna de cada fila
+               if valor.strip() == "": #si el valor de esa columna es nulo/vacio
+                  columnas.add(header[num])  #agrego esa columna al anotador
+            if len(columnas) == len(header) :   #si en todas las columnas encontre un valor nulo, dejo de buscar
+                break
+        
+        return  list(columnas)  #transformo ese conjunto en una lista (me parecia mejor retornar una lista) 
+                
+
+
