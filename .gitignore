@@ -1,2 +1,4 @@
 raw_datasets/
 processed_datasets/
+venv/
+
