@@ -29,9 +29,9 @@ def return_index_position(header: list):
     y devuelve un diccionario con el índice de
     las columnas.
     """
-    indices = {} #Dictionary to save the results
-
+    indices = {} # Diccionario para guardar los resultados.
     for indice, columna in enumerate(header):
         indices[columna] = indice
 
     return indices
+
