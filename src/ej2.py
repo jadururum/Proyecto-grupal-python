@@ -53,5 +53,44 @@ def columnas_valores_nul(dataset_actual):
         
         return  list(columnas)  #transformo ese conjunto en una lista (me parecia mejor retornar una lista) 
                 
+#---------------------------------------------------------------------------------------------------------------------
 
+#G
+def cant_valores_distintos(columna, diccionario, dataset_actual):
+    if not columna in diccionario:                                          
+        print("La columna que ingreso no existes en el dataset actual.")
+        return -1
+    
+    pos = diccionario[columna]
 
+    valores = set()
+
+    with open(dataset_actual["PATH"], "r", encoding=dataset_actual["encoding"]) as dataset:
+        csv_reader = csv.reader(dataset, delimiter=dataset_actual["separador"])
+        header = next(csv_reader)
+        for row in csv_reader:
+            valores.add(row[pos])
+    
+    return len(valores)
+    
+
+#H
+def frecuencia_de_valores(columna, diccionario, dataset_actual):
+    if not columna in diccionario:
+        print("La columna que ingreso no existes en el dataset actual.")
+        return {}
+
+    pos = diccionario[columna]
+
+    valores = {}
+
+    with open(dataset_actual["PATH"], "r", encoding=dataset_actual["encoding"]) as dataset:
+        csv_reader = csv.reader(dataset, delimiter=dataset_actual["separador"])
+        header = next(csv_reader)
+        for row in csv_reader:
+            if row[pos] in valores:
+                valores[row[pos]] += 1
+            else:
+                valores[row[pos]] = 1
+
+    return valores
