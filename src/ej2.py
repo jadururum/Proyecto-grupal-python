@@ -52,7 +52,41 @@ def columnas_valores_nul(dataset_actual):
                 break
         
         return  list(columnas)  #transformo ese conjunto en una lista (me parecia mejor retornar una lista) 
-                
+    
+
+#ejercicio 2 F
+def procentaje_columnas(dataset_actual) :
+    with open(dataset_actual["PATH"], "r", encoding=(dataset_actual["encoding"])) as dataset:
+        csv_reader = csv.reader(dataset, delimiter=(dataset_actual["separador"]))
+
+        header = next(csv_reader)     
+
+        columnas = {}   #hago un diccionario que cuenta la cantidad de registros vacios por columna
+        for col in header:
+            columnas[col] = 0 # lo inicializo en 0
+        
+        total_filas = 0 #contador de filas totales del archivo
+
+        #recorro las filas y columnas
+        for fila in csv_reader :
+            total_filas += 1
+            for num,valor in enumerate(fila):
+                if valor.strip() == "" : #si el valor es nulo/vacio
+                    columnas [header[num]] += 1   #incremento el contador
+
+        #calculo el porcentaje
+        porcentaje = {} #diccionario en el cual almacenare el porcentaje de cada columna
+
+        for col in header :
+            if total_filas > 0 :
+                porcentaje [col] = (columnas[col] / total_filas) * 100
+            else :
+                porcentaje[col] = 0.0
+
+        return porcentaje
+        
+
+
 #---------------------------------------------------------------------------------------------------------------------
 
 #G
