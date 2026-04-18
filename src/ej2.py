@@ -35,6 +35,19 @@ def return_index_position(header: list):
 
     return indices
 
+# Ejercicio 2.D
+def return_total_records(dataset_actual):
+    """
+    Recibe el dataset seleccionado y devuelve
+    la cantidad de registros que hay en el
+    dataset.
+    """
+    with open(dataset_actual["PATH"], "r", encoding=(dataset_actual["encoding"])) as dataset:
+        csv_reader = csv.reader(dataset, delimiter=(dataset_actual["separador"]))
+
+        next(csv_reader) # Me salto el encabezado
+        
+        return sum(1 for fila in csv_reader)
 
 #ejercicio 2.E
 def columnas_valores_nul(dataset_actual):
