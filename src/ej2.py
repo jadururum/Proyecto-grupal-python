@@ -25,8 +25,8 @@ def getColumnas(dataset_actual):
 # Ejercicio 2.C
 def return_index_position(header: list):
     """
-    Recibe la lista del header(encabezado) de un dataset
-    y devuelve un diccionario con el índice de
+    Recibe la lista del header(encabezado) que retorna la función
+    "getColumnas" y devuelve un diccionario con el índice de
     las columnas.
     """
     indices = {} # Diccionario para guardar los resultados.
