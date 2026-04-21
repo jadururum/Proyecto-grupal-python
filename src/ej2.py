@@ -35,6 +35,81 @@ def return_index_position(header: list):
 
     return indices
 
+<<<<<<< HEAD
+
+#Ejercicio 2.I
+def analizar_columna(dataset_actual, nombre:columna, tipo):
+    """
+    Según lo que reciba de la columna y su tipo devuelve ciertos valores
+    - numeric: menor valor encontrado, mayor valor encontrado, promedio. 
+    - coordinate:  menor valor encontrado, mayor valor encontrado. 
+    - text: cantidad de caracteres del texto más corto encontrado, cantidad de caracteres del texto más largo encontrado
+    """
+    #Abro el dataset con los datos que me paso el programa principal
+    with open (dataset_actual["PATH"], "r", encoding = (dataset_actual["encoding"])) as dataset:
+        reader = csv.reader(dataset, delimiter = dataset_actual["separador"]) 
+    
+        header = next(reader)
+        indices = return_index_position(header)
+        
+        #Verificar si la columna existe
+        if nombre_columna not in indices:
+            print(f"la columna '{nombre_columna}' no existe")
+            return None
+        
+        indices = indices[nombre_columna]
+        minimo = None
+        maximo = None
+        suma = 0
+        cantidad = 0
+        
+        for fila in reader:
+            valor = fila[indice]
+        
+            if tipo == "numeric":
+                valor = fila[indice]
+                if valor == "":
+                    pass
+                else:
+                    valor = float(valor)
+                    suma += valor
+                    cantidad += 1
+                    
+                    if maximo is None or valor > maximo:
+                        maximo = valor
+                    if minimo is None or valor < minimo:
+                        minimo = valor
+                        
+            elif tipo == "coordinate":
+                if valor == "":
+                    pass
+                else:
+                    valor = float(valor)
+                    if minimo is None or valor < minimo:
+                        minimo = valor
+                    if maximo is None or valor > maximo:
+                        maximo = valor
+
+            elif tipo == "text":
+                if tipo == "":
+                    pass
+                else:
+                    largo = len(valor)
+                    if minimo is None or largo < minimo:
+                        minimo = largo
+                    if maximo is None or largo > maximo:
+                        maximo = largo
+                        
+        if tipo == "numeric":
+            promedio = suma / cantidad if cantidad > 0 else None
+            return {"min": minimo, "max" : maximo, "promedio":promedio}
+        if tipo == "coordinate":
+            return {"min": minimo, "max":maximo}
+        if tipo == "text":
+            return {"texto min": minimo, "texto max": maximo}
+
+
+=======
 # Ejercicio 2.D
 def return_total_records(dataset_actual):
     """
@@ -141,3 +216,4 @@ def frecuencia_de_valores(columna, diccionario, dataset_actual):
                 valores[row[pos]] = 1
 
     return valores
+>>>>>>> origin/main
