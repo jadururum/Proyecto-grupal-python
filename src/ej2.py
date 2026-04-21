@@ -158,7 +158,7 @@ def analizar_columna(dataset_actual, nombre_columna, tipo):
             print(f"la columna '{nombre_columna}' no existe")
             return None
         
-        indices = indices[nombre_columna]
+        indice = indices[nombre_columna]
         minimo = None
         maximo = None
         suma = 0
@@ -192,7 +192,7 @@ def analizar_columna(dataset_actual, nombre_columna, tipo):
                         maximo = valor
 
             elif tipo == "text":
-                if tipo == "":
+                if valor == "":
                     pass
                 else:
                     largo = len(valor)
