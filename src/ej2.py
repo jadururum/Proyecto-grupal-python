@@ -208,3 +208,21 @@ def analizar_columna(dataset_actual, nombre_columna, tipo):
             return {"min": minimo, "max":maximo}
         if tipo == "text":
             return {"texto min": minimo, "texto max": maximo}
+        
+#2J:
+"""
+Retorna una lista de columnas donde todos
+los registros son nulos
+"""
+
+def columnas_completamente_nulas(dataset_actual):
+    porcentajes = procentaje_columnas(dataset_actual) 
+    columnas_nulas = []
+    
+    for columna, porcentaje in porcentajes.items():
+        if porcentaje == 100:
+            columnas_nulas.append(columna)
+            
+    return "No tiene columnas vacias" if len(columnas_nulas) == 0 else columnas_nulas
+    
+    
