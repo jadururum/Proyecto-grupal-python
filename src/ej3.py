@@ -51,10 +51,10 @@ def validar_coordenadas(dataset_actual):
         #me guardo las posiciones de las columnas que quiero analizar
         pos_latitud = header.index("decimalLatitude")
         pos_longitud = header.index("decimalLongitude")
-
-        cant = 1 #contador de registros
+        pos_id = header.index("id")
 
         for fila in csv_reader :
+            id = fila[pos_id].strip()
             latitud = fila[pos_latitud].strip()     #tomo lo que hay en las columnas que quiero analizar
             longitud = fila[pos_longitud].strip()   #uso .strip() para asegurarme de que los valores vacíos con espacios también se detecten como nulos
 
@@ -65,13 +65,13 @@ def validar_coordenadas(dataset_actual):
                 lon = float(longitud)
 
                 if not (LAT_MIN <= lat <= LAT_MAX):
-                    registros[cant] = "Latitud fuera de rango"
+                    registros[id] = "Latitud fuera de rango"
                 elif not (LON_MIN <= lon <= LON_MAX):
-                    registros[cant] = "Longitud fuera de rango"
+                    registros[id] = "Longitud fuera de rango"
                 else :
-                    registros[cant] = "Latitud y Longitud entre los rangos adecuados"
+                    registros[id] = "Latitud y Longitud entre los rangos adecuados"
             
-            cant += 1
+            
 
         return registros
 
