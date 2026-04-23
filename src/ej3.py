@@ -73,3 +73,55 @@ def validar_coordenadas(dataset_actual):
             cant += 1
 
         return registros
+
+
+
+#A
+def vereficar_latitude_longitude(dataset_actual):
+    contador = 0                                                                                                                    #Contador de registros invalidos = 0
+    lista = []                                                                                                                      #Lista de registros incorrectos = vacio
+
+    with open(dataset_actual["PATH"], "r", encoding=dataset_actual["encoding"]) as dataset:
+        csv_reader = csv.reader(dataset, delimiter=dataset_actual["separador"])
+
+        header = next(csv_reader)
+        pos_latitud = header.index("decimalLatitude") if "decimalLatitude" in header else header.index("latitudeDecimal")           #Me guardo la posicion de las columas.
+        pos_longitud = header.index("decimalLongitude") if "decimalLongitude" in header else header.index("longitudeDecimal")       #Segun las 2 opciones de nombres
+
+        for fila in csv_reader:
+            try:
+                latitud = float(fila[pos_latitud])                                                                                 #Convierto la Latitud y Longitud a Float
+                longitud = float(fila[pos_longitud])
+            except (ValueError, TypeError):                                                                                         
+                contador += 1 
+                lista.append(fila)                                                                                                  #Incremento el contador si uno de los valores no se pudo convertir 
+            else:                                                                                                                                   
+                if not(-90 <= latitud <= 90) or not(-180 <= longitud <= 180):                                                       #Agrego al fila del que esta fuera de rango                 
+                    contador += 1
+                    lista.append(fila)
+
+    return contador, lista
+
+
+#F
+def incertidumbre_coordenadas_invalidas(dataset_actual):
+    lista = []                                                                                                                      #Lista de registros invalidos = vacia
+
+    with open(dataset_actual["PATH"], "r", encoding=dataset_actual["encoding"]) as dataset:
+        csv_reader = csv.reader(dataset, delimiter=dataset_actual["separador"])
+
+        header = next(csv_reader)
+
+        if "coordinateUncertaintyInMeters" in header:                                                                               #Se comprueba que el campo exista
+            pos_campo = header.index("coordinateUncertaintyInMeters")
+
+            for fila in csv_reader:
+                try:
+                    value = float(fila[pos_campo])
+                except (ValueError, TypeError):                                                                                     #Se agrega a la lista si no se puede convertir
+                    lista.append(fila)
+                else:
+                    if not (0 <= value <= 100):                                                                                     #Se agrega a la lista si esta fuera de rango
+                        lista.append(fila)
+        
+    return lista
