@@ -18,22 +18,23 @@ def analizar_coordenadas(dataset_actual):
         #me guardo las posiciones de las columnas que quiero analizar
         pos_latitud = header.index("decimalLatitude")
         pos_longitud = header.index("decimalLongitude")
-
-        #contador de  cantidad de registros/filas
-        cant = 1
+        pos_id = header.index("id")
 
         #recorro cada registro
         for fila in csv_reader :
+            id = fila[pos_id].strip() 
             latitud = fila[pos_latitud].strip()     #tomo lo que hay en las columnas que quiero analizar
             longitud = fila[pos_longitud].strip()   #uso .strip() para asegurarme de que los valores vacíos con espacios también se detecten como nulos
 
             #veo si ese registro posee alguna de las condiciones 
             if latitud != "" and longitud == "":
-                registros[cant] = "Latitud sin longitud"      #si cumple con alguna de las condiciones lo agrego al diccionario
+                registros[id] = "Latitud sin longitud"      #si cumple con alguna de las condiciones lo agrego al diccionario
             elif longitud != "" and latitud == "":
-                registros[cant] = "Longitud sin latitud"
+                registros[id] = "Longitud sin latitud"
+            elif latitud == "" and longitud == "" :
+                registros[id] = "No posee ni Latitud ni Longitud"
             
-            cant += 1
+            
 
     return registros
         
