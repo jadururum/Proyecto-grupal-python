@@ -227,6 +227,86 @@ def validar_coordenadas(dataset_actual):
 
         return registros
 
+# Ejercicio 3.I(Latitud)
+
+def agrupar_validaciones_latitud(dataset_actual):
+    """
+    Agrupa todas las lógicas de validación para latitud(Punto A, B y H)
+    """
+    errores_latitud = {} # Creo un diccionario para guardar los registros y su motivo de error
+
+    with open(dataset_actual["PATH"], "r", encoding=dataset_actual["encoding"]) as dataset:
+        csv_reader = csv.reader(dataset, delimiter=dataset_actual["separador"])
+        header = next(csv_reader)
+        
+        # Obtengo índices
+        indices = return_index_position(header) # Función del ej2.C
+        pos_id = indices.get("id")
+        pos_latitud = indices.get("decimalLatitude") or indices.get("latitudeDecimal")
+
+        for fila in csv_reader:
+            id_registro = fila[pos_id].strip()
+            valor_latitud = fila[pos_latitud].strip()
+
+            # Lógica del Punto B
+            if valor_latitud == "":
+                errores_latitud[id_registro] = "Falta el dato de latitud"
+                continue 
+
+            # Lógica del Punto A
+            try:
+                latitud = float(valor_latitud)
+                if not (-90 <= latitud <= 90):
+                    errores_latitud[id_registro] = f"Coordenadas inválidas: {valor_latitud}"              
+               
+                # Lógica del Punto H
+                elif not (LAT_MIN <= latitud <= LAT_MAX):
+                    errores_latitud[id_registro] = f"Fuera de América del sur: {valor_latitud}"
+                    
+            except (ValueError, TypeError):
+                errores_latitud[id_registro] = f"Formato no numérico: {valor_latitud}"
+
+    return errores_latitud
+
+# Ejercicio 3-I (Longitud)
+def agrupar_validaciones_longitud(dataset_actual):
+    """
+    Agrupa todas las lógicas de validación para longitud (Punto A, B y H).
+    """
+    errores_longitud = {} # Creo un diccionario para guardar los registros y su motivo de error.
+
+    with open(dataset_actual["PATH"], "r", encoding=dataset_actual["encoding"]) as dataset:
+        csv_reader = csv.reader(dataset, delimiter=dataset_actual["separador"])
+        header = next(csv_reader)
+        
+        # Obtengo índices
+        indices = return_index_position(header) # Función del ej2.C
+        pos_id = indices.get("id")
+        pos_longitud = indices.get("decimalLongitude") or indices.get("longitudeDecimal")
+
+        for fila in csv_reader:
+            id_registro = fila[pos_id].strip()
+            valor_longitud = fila[pos_longitud].strip()
+
+            # Lógica del Punto B
+            if valor_longitud == "":
+                errores_longitud[id_registro] = "Dato longitud no existe."
+                continue
+
+            # Lógica del Punto A
+            try:
+                longitud = float(valor_longitud)
+                if not (-180 <= longitud <= 180):
+                    errores_longitud[id_registro] = f"Coordenadas inválidas: {valor_longitud}"
+                
+                # Lógica del Punto H
+                elif not (LON_MIN <= longitud <= LON_MAX):
+                    errores_longitud[id_registro] = f"Fuera de América del sur: {valor_longitud}"
+                    
+            except (ValueError, TypeError):
+                errores_longitud[id_registro] = f"Formato no válido: {valor_longitud}"
+
+    return errores_longitud
 
 
 
