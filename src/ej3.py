@@ -1,6 +1,7 @@
 import csv
 from datetime import datetime
 from src.ej2 import return_index_position
+from constantes import CODIGOS_PAISES
 #constantes de latitud y longitud max y min de sudamerica(aproximadas)
 LAT_MIN = -56
 LAT_MAX = 13
@@ -113,6 +114,31 @@ def validar_fecha(dataset_actual):
                     fechas_inv_por_columna[nombre_columna].append(f"{valor_celda}({motivo})")
                     
     return fechas_inv_por_columna
+
+#Ejercicio 3-E
+def country_codes_invalidos (dataset_actual):
+    lista_invalidos = []
+    #solo sigo con la funcion si el dataset que abri es iNaturalist, el unico que tiene el campo countryCode
+    if dataset_actual["nombre"] == "iNaturalist":
+      try:
+         #recorro todo el dataset y comparo el countryCode de cada registro con la lista de todos los countryCode validos
+         with open(dataset_actual["PATH"], "r", encoding=dataset_actual["encoding"]) as dataset:
+                csv_reader = csv.reader(dataset, delimiter=dataset_actual["separador"])
+                header = next(csv_reader)
+                #me guardo las posiciones donde estan el countryCode y el id en el dataset
+                idx_country = header.index("countryCode")
+                idx_id = header.index("id")
+                #Recorro las filas y verifico, si el codigo de pais no es valido lo agrego a mi lista
+                for fila in csv_reader:
+                     if fila[idx_country].strip() not in CODIGOS_PAISES:
+                       lista_invalidos.append(fila[idx_id])
+      #solo manejo la excepcion de filenotfound, la unica que puede pasar segun entiendo
+      except FileNotFoundError:
+         print("Error: Archivo no encontrado")
+      #en otro caso imprimo que hubo un error 
+      except Exception as e:
+         print(f"Error: {e}")
+    return lista_invalidos
 
 #F
 def incertidumbre_coordenadas_invalidas(dataset_actual):
