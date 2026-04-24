@@ -115,6 +115,34 @@ def validar_fecha(dataset_actual):
                     
     return fechas_inv_por_columna
 
+#Ejercicio 3D
+def detectar_registros_con_id_repetidos(dataset_actual):
+    ids_vistos = set() #conjunto para almacenar los ids unicos
+    ids_repetidos = set() #conjunto para almacenar los ids repetidos
+    #contador_repetidos = 0 #contador de ids repetidos
+    
+    #abrimos el dataset y recorremos cada fila
+    with open(dataset_actual["PATH"], "r", encoding=dataset_actual["encoding"]) as dataset:
+        reader = csv.reader(dataset, delimiter=dataset_actual["separador"])
+        header = next(reader)
+
+        # Buscamos la posición de la columna de id o gbifID
+        columna_buscada = "id" if "id" in header else "gbifID"
+        idx_id = header.index(columna_buscada)
+        
+        #recorremos cada fila y verificamos si el id ya fue visto
+        for fila in reader:
+            id_actual = fila[idx_id].strip() # Obtenemos el id actual y eliminamos espacios en blanco
+            
+            if id_actual in ids_vistos:
+                ids_repetidos.add(id_actual) # Si el id ya lo vimos antes, lo guardamos en el conjunto de ids repetidos
+               # contador_repetidos += 1 # Incrementamos el contador de ids repetidos
+            else:
+                ids_vistos.add(id_actual) # Si no vimos el id antes lo guardamos en el conjunto de ids vistos
+        
+        return ids_repetidos
+            
+
 #Ejercicio 3-E
 def country_codes_invalidos (dataset_actual):
     lista_invalidos = []
