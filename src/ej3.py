@@ -1,6 +1,7 @@
 import csv
 from datetime import datetime
-from src.ej2 import return_index_position, return_total_records,columnas_valores_nul 
+from src.ej2 import return_index_position 
+from src.ej2 import return_total_records
 from constantes import CODIGOS_PAISES
 #constantes de latitud y longitud max y min de sudamerica(aproximadas)
 LAT_MIN = -56
@@ -190,6 +191,53 @@ def incertidumbre_coordenadas_invalidas(dataset_actual):
                         lista.append(fila)
         
     return lista
+
+# Ejercicio 3G
+def generar_resumen_calidad(dataset_actual):
+    COLUMNAS_TAXONOMICAS = ["kingdom", "phylum", "class", "order", "family", "genus", "species"]
+    resumen = {}
+    resumen["total_registros"] = return_total_records(dataset_actual) #Función del ej2 
+    
+    # Desmpaquetar valores de verificar_latitude_longitude
+    contador, lista  = vereficar_latitude_longitude(dataset_actual) 
+    resumen["coordenadas_invalidas"] = contador
+    
+    # Fechas inválidas
+    fechas = validar_fecha(dataset_actual) 
+    total_fechas_invalidas = sum(len(lista) for lista in fechas.values()) # Sumo la cantidad de fechas inválidas por cada columna
+    resumen["fechas_invalidas"] = total_fechas_invalidas
+    
+    # Registros con id repetidos
+    resumen["ids_repetidos"] = len(detectar_registros_con_id_repetidos(dataset_actual)) #Función del ej3D
+    
+    # Registros con info Taxonomica incompleta
+    contador_taxonomia_incompleta = 0
+    with open(dataset_actual["PATH"], "r", encoding=dataset_actual["encoding"]) as dataset:
+        reader = csv.reader(dataset, delimiter=dataset_actual["separador"])
+        header = next(reader)
+        
+        indices = return_index_position(header) #
+
+        for fila in reader:
+            for columna in COLUMNAS_TAXONOMICAS:
+                if columna in indices and fila[indices[columna]].strip() == "":
+                    contador_taxonomia_incompleta += 1
+                    break # Si encontramos una columna taxonómica vacía, no necesitamos seguir revisando esa fila  
+        
+    resumen["taxonomia_incompleta"] = contador_taxonomia_incompleta
+    
+    reporte = f""" 
+    === RESUMEN DE CALIDAD DE DATOS ===
+    Total de registros: {resumen['total_registros']}
+    Registros con coordenadas inválidas: {resumen['coordenadas_invalidas']}
+    Registros con fechas inválidas: {resumen['fechas_invalidas']}
+    Registros con IDs repetidos: {resumen['ids_repetidos']}
+    Registros con información taxonómica incompleta: {resumen['taxonomia_incompleta']}    
+    """
+    resumen["reporte"] = reporte
+    
+    return resumen
+
 
 #ejercicio 3H 
 def validar_coordenadas(dataset_actual):
