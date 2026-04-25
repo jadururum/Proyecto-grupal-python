@@ -44,9 +44,9 @@ def analizar_coordenadas(dataset_actual):
         header = next(csv_reader)
 
         #me guardo las posiciones de las columnas que quiero analizar
-        pos_latitud = header.index("decimalLatitude")
-        pos_longitud = header.index("decimalLongitude")
-        pos_id = header.index("id")
+        pos_latitud = header.index("decimalLatitude") if "decimalLatitude" in header else header.index("latitudeDecimal")
+        pos_longitud = header.index("decimalLongitude") if "decimalLongitude" in header else header.index("longitudeDecimal")
+        pos_id = header.index("id") if "id" in header else header.index("gbifID")
 
         #recorro cada registro
         for fila in csv_reader :
@@ -201,9 +201,9 @@ def validar_coordenadas(dataset_actual):
         header = next(csv_reader)
 
         #me guardo las posiciones de las columnas que quiero analizar
-        pos_latitud = header.index("decimalLatitude")
-        pos_longitud = header.index("decimalLongitude")
-        pos_id = header.index("id")
+        pos_latitud = header.index("decimalLatitude") if "decimalLatitude" in header else header.index("latitudeDecimal")
+        pos_longitud = header.index("decimalLongitude") if "decimalLongitude" in header else header.index("longitudeDecimal")
+        pos_id = header.index("id") if "id" in header else header.index("gbifID")
 
         for fila in csv_reader :
             id = fila[pos_id].strip()
