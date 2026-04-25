@@ -1,6 +1,6 @@
 import csv
 from datetime import datetime
-from src.ej2 import return_index_position
+from src.ej2 import return_index_position, return_total_records,columnas_valores_nul 
 from constantes import CODIGOS_PAISES
 #constantes de latitud y longitud max y min de sudamerica(aproximadas)
 LAT_MIN = -56
