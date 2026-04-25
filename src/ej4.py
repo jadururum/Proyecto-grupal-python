@@ -23,3 +23,16 @@ Datasets = {
         "continent" : "SOUTH_AMERICA"
     }
 }
+
+
+# Ejercicio B
+
+def generar_registro_vacio(columnas):
+    """
+    Recibe la lista de columnas del dataset y
+    genera un registro vacío con valores
+    inicializados. 
+    """
+    registro = {c: None for c in columnas if c.lower() not in ('id', 'occurrenceid')}
+    
+    return registro
