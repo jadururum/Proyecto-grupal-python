@@ -1,4 +1,7 @@
 import csv
+import ej3 as ej3
+from datetime import datetime
+from constantes import CODIGOS_PAISES, LAT_MIN, LAT_MAX, LON_MIN, LON_MAX
 
 #diccionario del ejercicio A(provisional)
 Datasets = {
@@ -33,9 +36,131 @@ def generar_registro_vacio(columnas):
     genera un registro vacío con valores
     inicializados. 
     """
-    registro = {c: None for c in columnas if c.lower() not in ('id', 'occurrenceid')}
+    registro = {c: "" for c in columnas if c.lower() not in ('id', 'occurrenceid')}
     
     return registro
+
+
+# Ejercicio C
+"""
+Funciones que implementan la lógica de validación de funciones
+hechas anteriormente, pero adaptadas para un solo registro.
+"""
+def validar_coordenadas_registro(lat,lon):
+    """
+    Valida que tanto latitud como longitud existan,
+    tengan formato correcto y estén dentro del rango.
+    Retorna un boolean.
+    """
+    lat=lat.strip()
+    lon=lon.strip()
+    # Lógica ejercicio B
+    if lat != "" and lon == "":
+        return False
+    if lat == "" and lon != "":
+        return False
+    if lat == "" and lon == "":
+        return False
+    # Lógica ejercicio A y H
+    try:
+       latitud=float(lat)
+       longitud=float(lon)
+       if not (-90 <= latitud <= 90) or not (-180 <= longitud <=180):
+           return False 
+       if not (LAT_MIN <= latitud <= LAT_MAX) or not (LON_MIN <= longitud <= LON_MAX):
+           return False     
+    except(ValueError,TypeError):
+        return False
+    return True
+
+def validar_fechas_registro(fecha, formato):
+    """
+    Valida que el formato de fecha ingresado tenga
+    formato válido, real y con fechas no futuras,
+    usando la librería datetime.
+    Retorna un boolean.
+    """
+    s_fecha=fecha.strip()
+    año_actual=datetime.now().year
+
+    if not s_fecha:
+        return False
+    try:
+        fecha_obj=datetime.strptime(s_fecha,formato)
+        if fecha_obj.year > año_actual:
+            return False
+        return True
+
+    except ValueError:
+        return False
+
+def validar_country_code_registro(country_code):
+    """
+    Valida que el código de país exista y esté en la lista
+    de constantes válidas.
+    Retorna un boolean.
+    """
+    codigo= country_code.strip()
+    if not codigo:
+        return False
+    if codigo not in CODIGOS_PAISES:
+        return False
+    return True
+
+def validar_incertidumbre_registro(incertidumbre):
+    """
+    Valida que la incertidumbre recibida sea numérica y
+    esté entre 0 y 100.
+    Retorna un boolean.
+    """
+    s_incertidumbre=incertidumbre.strip()
+
+    if not s_incertidumbre:
+        return False
+    try:
+        f_incertidumbre=float(s_incertidumbre)
+        if not (0 <= f_incertidumbre <= 100):
+            return False
+        return True
+    except (ValueError, TypeError):
+        return False
+
+# Función principal
+
+def validar_registro(registro,dataset_actual):
+    """
+    Función que implementa todas las funciones de
+    validación para un registro.
+    Retorna un boolean.
+    """
+    lat=registro.get("decimalLatitude","") or registro.get("latitudeDecimal","")
+    lon=registro.get("decimalLongitude","") or registro.get("longitudeDecimal","")
+
+    coordenadas_validas=validar_coordenadas_registro(lat,lon)
+    if not coordenadas_validas:
+        return False
+    fecha= registro.get("eventDate","")
+    formato_fecha=dataset_actual.get("formato_fecha")
+
+    fecha_valida= validar_fechas_registro(fecha,formato_fecha)
+    if not fecha_valida:
+        return False
+    
+    # Por si tiene countryCode o coordinateUncertaintyInMeters:
+
+    codigo=registro.get("countryCode")
+    if codigo is not None:
+        codigo_valido=validar_country_code_registro(codigo)
+        if not codigo_valido:
+            return False
+    
+    incertidumbre=registro.get("coordinateUncertaintyInMeters")
+    if incertidumbre is not None:
+        incertidumbre_valido=validar_incertidumbre_registro(incertidumbre)
+        if not incertidumbre_valido:
+            return False
+    
+    return True
 
 #ejercicio D
 def preparar_registro(estructura_A, nombre_dataset, ultimo_id):
