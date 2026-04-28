@@ -9,8 +9,6 @@ def eliminar_registro_por_id(dataset_actual,id):
     y borra el registro con el ID ingresado.
     """
     encontrado= False
-    # Defino el nombre del nuevo archivo
-    nombre_nuevo = dataset_actual["PATH"].stem + "_filtrado.csv"
     try:
         # Abro el archivo original para lectura y luego el nuevo para escritura
         with open(dataset_actual["PATH"], "r", encoding=dataset_actual["encoding"]) as original:
