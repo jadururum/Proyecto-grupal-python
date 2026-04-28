@@ -1,6 +1,44 @@
 import csv 
 from pathlib import Path
 
+# Ejercicio 6.A
+
+def eliminar_registro_por_id(dataset_actual,id):
+    """
+    Crea el dataset en la carpeta 'processed_datasets' en caso de no existir,
+    y borra el registro con el ID ingresado.
+    """
+    encontrado= False
+    # Defino el nombre del nuevo archivo
+    nombre_nuevo = dataset_actual["PATH"].stem + "_filtrado.csv"
+    try:
+        # Abro el archivo original para lectura y luego el nuevo para escritura
+        with open(dataset_actual["PATH"], "r", encoding=dataset_actual["encoding"]) as original:
+            reader = csv.DictReader(original, delimiter=dataset_actual["separador"])
+
+            with open(dataset_actual["PATH_SALIDA"], "w", encoding=dataset_actual["encoding"], newline = "") as nuevo:
+                writer=csv.DictWriter(nuevo,fieldnames=reader.fieldnames,delimiter=dataset_actual["separador"])
+                # Escribo el encabezado en el nuevo dataset
+                writer.writeheader()
+                # Recorro las filas
+                for fila in reader:
+                    if fila["id"] == str(id):
+                        encontrado = True
+                        continue # Si encuentro el id, no escribo el registro
+                    writer.writerow(fila)
+        
+        if encontrado:
+            print(f"Registro con id {id} eliminado.")
+        else:
+            print(f"No se encontró el id {id} en el dataset.")
+
+    except FileNotFoundError:
+        print("El archivo original no fue encontrado.")
+    except Exception as e:
+        print(f"Ocurrió un error inesperado: {e}")
+    
+    return encontrado
+
 #ejercicio B
 
 def eliminar_registros_por_valores(dataset_actual, columna_objetivo, valores_a_eliminar):
