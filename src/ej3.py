@@ -351,7 +351,3 @@ def agrupar_validaciones_longitud(dataset_actual):
                 errores_longitud[id_registro] = f"Formato no válido: {valor_longitud}"
 
     return errores_longitud
-
-
-
-

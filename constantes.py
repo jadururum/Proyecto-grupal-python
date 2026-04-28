@@ -7,6 +7,7 @@ DATASETS_INFO = {
     1 : {
         "nombre" : "xenocanto",
         "PATH" : Path('..') / "raw_datasets" / "xenocanto" / "Occurrence.txt",
+        "PATH_SALIDA": Path('..') / "processed_datasets" / "xenocanto" / "occurrence.txt",
         "encoding" : "UTF-8",
         "separador" : ",",
         "cant" : 13471,
@@ -16,6 +17,7 @@ DATASETS_INFO = {
     2 : {
         "nombre" : "iNaturalist",
         "PATH" : Path('..')/"raw_datasets" /"inaturalist"/"observations.csv",
+        "PATH_SALIDA": Path('..') / "processed_datasets" / "iNaturalist" / "observations.csv",
         "encoding" : "UTF-8",
         "separador" : ",",
         "cant" : 1229610,
@@ -25,6 +27,7 @@ DATASETS_INFO = {
     3 : {
         "nombre" : "IADIZA",
         "PATH" : Path('..')/"raw_datasets" /"iadiza"/"occurrence.txt",
+        "PATH_SALIDA": Path('..') / "processed_datasets" / "IADIZA" / "occurrence.txt",
         "encoding" : "UTF-8",
         "separador" : "\t",
         "cant" : 2365,
@@ -32,6 +35,8 @@ DATASETS_INFO = {
         "formato_fecha":"%Y-%m-%dT%H:%M:%S%z"
     },
 }
+
+
 #Constante con los codigos alfa 2 de todos los paises posibles, se usa solo para el ejercicio 3E
 CODIGOS_PAISES = ["AD", "AE", "AF", "AG", "AI", "AL", "AM", "AO", "AQ", "AR", "AS", "AT", "AU", "AW", "AX", "AZ", 
                 "BA", "BB", "BD", "BE", "BF", "BG", "BH", "BI", "BJ", "BL", "BM", "BN", "BO", "BQ", "BR", "BS", "BT", "BV", "BW", "BY", "BZ", 

@@ -1,7 +1,7 @@
 import csv
-import ej3 as ej3
 from datetime import datetime
-from constantes import CODIGOS_PAISES, LAT_MIN, LAT_MAX, LON_MIN, LON_MAX
+from src.ej2 import getColumnas
+from constantes import CODIGOS_PAISES, LAT_MIN, LAT_MAX, LON_MIN, LON_MAX, DATASETS_INFO
 
 #diccionario del ejercicio A(provisional)
 Datasets = {
@@ -181,3 +181,35 @@ def preparar_registro(estructura_A, nombre_dataset, ultimo_id):
 
     return fila_csv
 
+def insertar_registro(dataset_actual):
+    """ Pide un registro al usuario, lo valida y lo inserta en el dataset /processed_datasets. """
+    
+    
+    columnas = getColumnas(dataset_actual) #del ejer2 me devuelve la lista de las columnas del dataset actual 
+    registro = generar_registro_vacio(columnas) 
+    
+    # se pide al usuario que ingrese los datos para cada columna del registro vacío
+    
+    for columna in registro: 
+        valor = input(f"Ingrese el valor para '{columna}' (Enter para omitir): ")
+        registro[columna] = valor
+    # 4 validar el registro usando la función del ejercicio C
+    
+    if not validar_registro(registro, dataset_actual):
+        print("El registro ingresado no es válido. No se insertará en el dataset.")
+        return
+    
+    # si el registro es válido, agregarlo al dataset usando la función del ejercicio D
+    with open(dataset_actual["PATH"], "r",encoding=dataset_actual["encoding"]) as entrada:
+        with open(dataset_actual["PATH_SALIDA"], "w", encoding=dataset_actual["encoding"]) as salida:
+            
+            reader = csv.reader(entrada, delimiter=dataset_actual["separador"])
+            writer = csv.writer(salida, delimiter=dataset_actual["separador"])
+            
+            # por cada fila leo 
+            for fila in reader:
+                writer.writerow(fila) #escribo la fila leida en el nuevo csv
+                
+            # termino de escribir y escribo el nuevo registro al final
+            writer.writerow(list(registro.values()))
+        
