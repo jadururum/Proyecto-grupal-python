@@ -70,3 +70,16 @@ def eliminar_registros_por_valores(dataset_actual, columna_objetivo, valores_a_e
         print("El archivo original no fue encontrado.")
     except Exception as e : 
         print(f"Ocurrió un error inesperado: {e}")
+
+#Ejercicioo 7.B
+
+def registrar_en_log(dataset_actual, operacion, cantidad):
+    # Defino el formato
+    fecha = 1234 #Acá tengo que llamar a la función 7.A
+    linea = f"{fecha} | {dataset_actual['nombre']} | {operacion} | {cantidad} registros\n"
+    
+    try:
+        with open(Path('..')/"logs"/"operations.log", "a", encoding=dataset_actual["encoding"]) as f:
+            f.write(linea)
+    except FileNotFoundError:
+        print("No se encontró la carpeta 'logs'.")
