@@ -2,7 +2,7 @@ import csv
 from datetime import datetime
 from src.ej2 import getColumnas
 from constantes import CODIGOS_PAISES, LAT_MIN, LAT_MAX, LON_MIN, LON_MAX, DATASETS_INFO
-
+import src.ej7 as log
 #diccionario del ejercicio A(provisional)
 Datasets = {
     "xenocanto": {
@@ -200,16 +200,23 @@ def insertar_registro(dataset_actual):
         return
     
     # si el registro es válido, agregarlo al dataset usando la función del ejercicio D
-    with open(dataset_actual["PATH"], "r",encoding=dataset_actual["encoding"]) as entrada:
-        with open(dataset_actual["PATH_SALIDA"], "w", encoding=dataset_actual["encoding"]) as salida:
-            
-            reader = csv.reader(entrada, delimiter=dataset_actual["separador"])
-            writer = csv.writer(salida, delimiter=dataset_actual["separador"])
-            
-            # por cada fila leo 
-            for fila in reader:
-                writer.writerow(fila) #escribo la fila leida en el nuevo csv
-                
-            # termino de escribir y escribo el nuevo registro al final
-            writer.writerow(list(registro.values()))
-        
+    try:
+     with open(dataset_actual["PATH"], "r",encoding=dataset_actual["encoding"]) as entrada:
+         with open(dataset_actual["PATH_SALIDA"], "w", encoding=dataset_actual["encoding"]) as salida:
+             
+             reader = csv.reader(entrada, delimiter=dataset_actual["separador"])
+             writer = csv.writer(salida, delimiter=dataset_actual["separador"])
+             
+             # por cada fila leo 
+             for fila in reader:
+                 writer.writerow(fila) #escribo la fila leida en el nuevo csv
+                 
+             # termino de escribir y escribo el nuevo registro al final
+             writer.writerow(list(registro.values()))
+             log.registrar_en_log(dataset_actual, "INSERT", 1)
+    except FileNotFoundError:
+        print(f"Error: no se encontro el archivo {dataset_actual["PATH"]}")
+        log.registrar_en_log(dataset_actual, "INSERT", 1, 1)
+    except Exception as e:
+        print(f"Error: {e}")
+        log.registrar_en_log(dataset_actual, "INSERT", 1, 1)
