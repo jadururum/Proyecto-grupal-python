@@ -1,4 +1,5 @@
 import csv
+
 #A
 def busqueda_multicriterio(dataset_actual, filtros):
     lista = []
@@ -46,7 +47,55 @@ def existen_las_columnas(columnas, header):
     return traductor, columnas_invalidas
 
 
+#Ejercicio 5B
+#Esta funcion recibe todo lo necesario para poder actualizar un campo de un registro del dataset actual
+#y claramente lo actualiza, por ahora no hace todas las verificaciones necesarias
+def actualizar_un_campo (dataset_actual, id_a_buscar, valor_id, columna_a_buscar, valor_nuevo):
+    try:
+      #abro el dataset como lectura, y el nuevo como escritura
+      with open(dataset_actual["PATH"], "r",encoding=dataset_actual["encoding"]) as entrada:
+        with open(dataset_actual["PATH_SALIDA"], "w", encoding=dataset_actual["encoding"]) as salida:
+            reader = csv.DictReader(entrada, delimiter=dataset_actual["separador"])
+            writer = csv.DictWriter(salida, fieldnames=reader.fieldnames, delimiter=dataset_actual["separador"])
+            # por cada fila leo y veo si es el registro que necesito
+            writer.writeheader()
+            for fila in reader:
+                 if fila[id_a_buscar] == (valor_id):
+                  #si es quien busco, lo copio y reemplazo el valor que quiero cambiar
+                  fila[columna_a_buscar] = valor_nuevo
+                #de cualquier modo escribo en el archivo nuevo
+                 writer.writerow(fila)
+    except FileNotFoundError:
+       print(f"No se encontro el archivo {dataset_actual["PATH"]}")
+    except Exception as e:
+     print(f"Error: {e}")
 
+#Ejercicio 5C
+#IDEM 5B, pero actualiza varios campos del mismo registro en vez de solo uno
+#Los recibe como un diccionario, por eso trabaja con el dataset como diccionario
+def actualizar_multiples_campos(dataset_actual, id_a_buscar, valor_id, campos_a_actualizar):
+     try:
+        #abro ambos archivos, el dataset original y el que voy a terminar procesando
+        with open(dataset_actual["PATH"], "r", encoding=dataset_actual["encoding"]) as entrada:
+            with open(dataset_actual["PATH_SALIDA"], "w", encoding=dataset_actual["encoding"], newline="") as salida:
+
+                reader = csv.DictReader(entrada, delimiter=dataset_actual["separador"])
+                writer = csv.DictWriter(salida, fieldnames=reader.fieldnames, delimiter=dataset_actual["separador"])
+                #escribo el header
+                writer.writeheader()
+                #recorro las filas del dataset original, si encuentro el id que busco
+                for fila in reader:
+                    if fila[id_a_buscar] == valor_id:
+                        # actualizo todos los campos de dicho id
+                        for columna, nuevo_valor in campos_a_actualizar.items():
+                            fila[columna] = nuevo_valor
+                    #y de cualquier manera escribo esa fila en el archivo nuevo
+                    writer.writerow(fila)
+     except FileNotFoundError:
+       print(f"Error: El archivo {dataset_actual["PATH"]} no existe")
+
+     except Exception as e:
+        print(f"Error: {e}")
 
 
 #D
