@@ -52,16 +52,30 @@ def analizar_coordenadas(dataset_actual):
             longitud = fila[pos_longitud].strip()   #uso .strip() para asegurarme de que los valores vacíos con espacios también se detecten como nulos
 
             #veo si ese registro posee alguna de las condiciones 
-            if latitud != "" and longitud == "":
-                registros[id] = "Latitud sin longitud"      #si cumple con alguna de las condiciones lo agrego al diccionario
-            elif longitud != "" and latitud == "":
-                registros[id] = "Longitud sin latitud"
-            elif latitud == "" and longitud == "" :
-                registros[id] = "No posee ni Latitud ni Longitud"
-            
-            
+            cumple, mensaje = posee_lat_lon(latitud,longitud)
 
+            if(not cumple ) :
+                registros[id] = mensaje  #si cumple con alguna de las condiciones lo agrego al diccionario
+            
+            
     return registros
+
+
+def posee_lat_lon(latitud, longitud):
+    """
+    Valida si un registro posee coordenadas válidas.
+    Retorna true si tiene latitud y longitud, caso contrario retorna false, 
+    ademas retornara un string indicando si posee las coordenadas o no
+    para asi agregarlo al diccionario que pide la funcion 3B
+    """
+    if latitud != "" and longitud == "":
+        return False, " Registro Latitud sin longitud"
+    elif longitud != "" and latitud == "":
+        return False, "Registro con Longitud sin latitud"
+    elif latitud == "" and longitud == "":
+        return False, "El registro no  posee ni Latitud ni Longitud"
+    else:
+        return True, "Coordenadas completas"
         
 # Ejercicio C
 
@@ -260,16 +274,25 @@ def validar_coordenadas(dataset_actual):
                 lat = float(latitud)
                 lon = float(longitud)
 
-                if not (LAT_MIN <= lat <= LAT_MAX):
-                    registros[id] = "Latitud fuera de rango"
-                elif not (LON_MIN <= lon <= LON_MAX):
-                    registros[id] = "Longitud fuera de rango"
-                else :
-                    registros[id] = "Latitud y Longitud entre los rangos adecuados"
-            
+                mensaje = coordenadas_en_rango(lat,lon)[1]
+                registros [id] = mensaje
             
 
         return registros
+    
+
+    def coordenadas_en_rango(lat, lon):
+        """Valida si las coordenadas estan dentro de los limites
+           si lo estan retornara true, sino false,
+           ademas devuelve un texto indicando el estado, el cual lo usare en la funcion
+           3H para cargarlo en el diccionario"""
+
+        if not (LAT_MIN <= lat <= LAT_MAX):
+            return False, "Latitud fuera de rango"
+        elif not (LON_MIN <= lon <= LON_MAX):
+            return False, "Longitud fuera de rango"
+        else:
+            return True, "Latitud y Longitud entre los rangos adecuados"
 
 # Ejercicio 3.I(Latitud)
 
