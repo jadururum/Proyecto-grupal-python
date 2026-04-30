@@ -1,4 +1,7 @@
 import csv
+import os
+from datetime import datetime
+from ej3 import LAT_MIN, LAT_MAX, LON_MIN, LON_MAX, CODIGOS_PAISES
 
 #A
 def busqueda_multicriterio(dataset_actual, filtros):
@@ -99,4 +102,37 @@ def actualizar_multiples_campos(dataset_actual, id_a_buscar, valor_id, campos_a_
 
 
 #D
-#def validacion_de_cambios(dataset_actual, id, columna, nuevo_valor):
+def validacion_de_cambios(columna, nuevo_valor):    
+    if columna in ["decimalLatitude", "latitudeDecimal"]:
+        try:
+            lat = float(nuevo_valor)
+            if not (-90 <= lat <= 90):
+                return False, f"Error: Latitud {lat} fuera del rango global [-90, 90]."
+            if not (LAT_MIN <= lat <= LAT_MAX):
+                return False, f"Error: Latitud {lat} fuera de los límites de América del Sur."
+        except (ValueError, TypeError):
+            return False, "Error: El valor de latitud debe ser numérico."
+
+    elif columna in ["decimalLongitude", "longitudeDecimal"]:
+        try:
+            lon = float(nuevo_valor)
+            if not (-180 <= lon <= 180):
+                return False, f"Error: Longitud {lon} fuera del rango global [-180, 180]."
+            if not (LON_MIN <= lon <= LON_MAX):
+                return False, f"Error: Longitud {lon} fuera de los límites de América del Sur."
+        except (ValueError, TypeError):
+            return False, "Error: El valor de longitud debe ser numérico."
+
+    elif columna == "countryCode":
+        if nuevo_valor.strip() not in CODIGOS_PAISES:
+            return False, f"Error: El código de país '{nuevo_valor}' no es válido."
+
+    elif columna == "coordinateUncertaintyInMeters":
+        try:
+            val = float(nuevo_valor)
+            if not (0 <= val <= 100):
+                return False, "Error: La incertidumbre debe estar entre 0 y 100 metros."
+        except (ValueError, TypeError):
+            return False, "Error: La incertidumbre debe ser un valor numérico."
+
+    return True, "Validación exitosa"
