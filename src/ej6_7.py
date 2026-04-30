@@ -61,8 +61,13 @@ def eliminar_registros_por_valores(dataset_actual, columna_objetivo, valores_a_e
                 # Escribo el header en el nuevo archivo
                 writer.writeheader()
             
-            # Recorro fila por fila
-            for fila in reader:
-                #elimino los que estan dentro de la lista de valores pasada por el usuario, dentro de la columna indicada
-                if fila[columna_objetivo] not in valores_a_eliminar:     
-                    writer.writerow(fila)
+                # Recorro fila por fila
+                for fila in reader:
+                    #elimino los que estan dentro de la lista de valores pasada por el usuario, dentro de la columna indicada
+                    if fila[columna_objetivo] not in valores_a_eliminar:     
+                        writer.writerow(fila)
+
+    except FileNotFoundError:
+        print("El archivo original no fue encontrado.")
+    except Exception as e : 
+        print(f"Ocurrió un error inesperado: {e}")
