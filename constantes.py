@@ -48,6 +48,10 @@ CODIGOS_PAISES = ["AD", "AE", "AF", "AG", "AI", "AL", "AM", "AO", "AQ", "AR", "A
                 "SI", "SJ", "SK", "SL", "SM", "SN", "SO", "SR", "SS", "ST", "SV", "SX", "SY", "SZ", "TC", "TD", "TF", "TG", "TH", "TJ", "TK", "TL", "TM", "TN", "TO", "TR", "TT", "TV", "TW", "TZ", "UA", "UG", "UM", 
                 "US", "UY", "UZ", "VA", "VC", "VE", "VG", "VI", "VN", "VU", "WF", "WS", "YE", "YT", "ZA", "ZM", "ZW"]
 
+#Constantes
+LAT = {"MIN" : -90, "MAX" : 90} 
+LON = {"MIN" : -180, "MAX" : 180}  
+
 #constantes de latitud y longitud max y min de sudamerica(aproximadas)
 LAT_MIN = -56
 LAT_MAX = 13

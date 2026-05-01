@@ -2,34 +2,59 @@ import csv
 from datetime import datetime
 from src.ej2 import return_index_position 
 from src.ej2 import return_total_records
-from constantes import CODIGOS_PAISES, LAT_MIN, LAT_MAX, LON_MIN, LON_MAX
+from constantes import CODIGOS_PAISES, LAT, LON, LAT_MIN, LAT_MAX, LON_MIN, LON_MAX
 
 
 #A
-def vereficar_latitude_longitude(dataset_actual):
-    contador = 0                                                                                                                    #Contador de registros invalidos = 0
-    lista = []                                                                                                                      #Lista de registros incorrectos = vacio
+#Procesar
+def detectar_errores_geograficos(dataset_actual):
+    """
+    Procesa las columnas latitud y longitud de un dataset.
+    Retorna un contador de los registros invalidos y una lista de registros incorrectos.
+    """
+
+    contador_invalidos = 0                                                                                                                    
+    registros_incorrectos = []                                                                                                                      
 
     with open(dataset_actual["PATH"], "r", encoding=dataset_actual["encoding"]) as dataset:
-        csv_reader = csv.reader(dataset, delimiter=dataset_actual["separador"])
+        csv_reader = csv.DictReader(dataset, delimiter=dataset_actual["separador"])
 
-        header = next(csv_reader)
-        pos_latitud = header.index("decimalLatitude") if "decimalLatitude" in header else header.index("latitudeDecimal")           #Me guardo la posicion de las columas.
-        pos_longitud = header.index("decimalLongitude") if "decimalLongitude" in header else header.index("longitudeDecimal")       #Segun las 2 opciones de nombres
+        #Toma el primer elemento que cumpla la condicion.
+        col_latitud = next(x for x in csv_reader.fieldnames if x in ["decimalLatitude", "latitudeDecimal"])
+        col_longitud = next(x for x in csv_reader.fieldnames if x in ["decimalLongitude", "longitudeDecimal"])
 
         for fila in csv_reader:
-            try:
-                latitud = float(fila[pos_latitud])                                                                                 #Convierto la Latitud y Longitud a Float
-                longitud = float(fila[pos_longitud])
-            except (ValueError, TypeError):                                                                                         
-                contador += 1 
-                lista.append(fila)                                                                                                  #Incremento el contador si uno de los valores no se pudo convertir 
-            else:                                                                                                                                   
-                if not(-90 <= latitud <= 90) or not(-180 <= longitud <= 180):                                                       #Agrego al fila del que esta fuera de rango                 
-                    contador += 1
-                    lista.append(fila)
+            es_valido_lat, error_lat = validar_rango_geo(col_latitud, fila[col_latitud])
+            es_valido_lon, error_lon = validar_rango_geo(col_longitud, fila[col_longitud])
 
-    return contador, lista
+            #Ingresa si una de las coordenadas es invalido o incorrecto.
+            if not es_valido_lat or not es_valido_lon:
+                contador_invalidos += 1
+                registros_incorrectos.append(fila)
+
+    return contador_invalidos, registros_incorrectos
+#Validar
+def validar_rango_geo(columna, valor):
+    """
+    Valida que los registros de coordenadas sean de valor numerico y que esten en rango. Devuelve True y un str vacio.
+    Caso contrario devuelve False y el tipo de error.
+    """
+    try:
+        num = float(valor)
+    except (ValueError, TypeError):  #Da error si la coordenada no era numerica.
+        return False, "Error: el valor ingresado no es de tipo numerico."
+
+    #Verica que este en rango.
+    if columna in ["decimalLatitude", "latitudeDecimal"]:
+        if not (LAT["MIN"] <= num <= LAT["MAX"]):
+            return False, "Error: el valor ingresado no esta en rango"
+
+    elif columna in ["decimalLongitude", "longitudeDecimal"]:
+        if not (LON["MIN"] <= num <= LON["MAX"]):
+            return False, "Error: el valor ingresado no esta en rango"
+    
+    return True, ""
+
 
 #ejercicio 3B 
 def analizar_coordenadas(dataset_actual):
@@ -192,27 +217,44 @@ def country_codes_invalidos (dataset_actual):
     return lista_invalidos
 
 #F
-def incertidumbre_coordenadas_invalidas(dataset_actual):
-    lista = []                                                                                                                      #Lista de registros invalidos = vacia
+#Procesar
+def analizar_calidad_incertidumbre(dataset_actual):
+    """
+    Procesa la columna 'coordinateUncertaintyInMeters' de un dataset.
+    Retornar un contador de registro invalido y lista de registros incorrectos.
+    """
+    contador_invalidos = 0
+    registro_incorrectos = []
 
     with open(dataset_actual["PATH"], "r", encoding=dataset_actual["encoding"]) as dataset:
-        csv_reader = csv.reader(dataset, delimiter=dataset_actual["separador"])
+        csv_reader = csv.DictReader(dataset, delimiter=dataset_actual["separador"])
 
-        header = next(csv_reader)
-
-        if "coordinateUncertaintyInMeters" in header:                                                                               #Se comprueba que el campo exista
-            pos_campo = header.index("coordinateUncertaintyInMeters")
-
+        #Verifica que exista la culumna.
+        if "coordinateUncertaintyInMeters" in csv_reader.fieldnames:
             for fila in csv_reader:
-                try:
-                    value = float(fila[pos_campo])
-                except (ValueError, TypeError):                                                                                     #Se agrega a la lista si no se puede convertir
-                    lista.append(fila)
-                else:
-                    if not (0 <= value <= 100):                                                                                     #Se agrega a la lista si esta fuera de rango
-                        lista.append(fila)
-        
-    return lista
+                es_valido, error = validar_incertidumbre_metros(fila["coordinateUncertaintyInMeters"])
+                
+                if not es_valido:
+                    contador_invalidos += 1
+                    registro_incorrectos.append(fila)
+    
+    return contador_invalidos, registro_incorrectos
+#Validar
+def validar_incertidumbre_metros(valor):
+    """
+    Valida si el valor del registro esta en rango y si es numerico
+    Valido: retorna True y un str vacio.
+    Invalido: retorna False y la causa.
+    """
+    try:
+        valor_numerico = float(valor)
+        if not (0 <= valor_numerico <= 100):
+            return False, "Error: el valor ingresado no esta en rango"
+    except (ValueError, TypeError):
+        return False, "Error: el valor ingresado no es de tipo numerico."
+    
+    return True, ""
+
 
 # Ejercicio 3G
 def generar_resumen_calidad(dataset_actual):

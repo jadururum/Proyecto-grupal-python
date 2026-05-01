@@ -5,26 +5,29 @@ from ej3 import LAT_MIN, LAT_MAX, LON_MIN, LON_MAX, CODIGOS_PAISES
 
 #A
 def busqueda_multicriterio(dataset_actual, filtros):
+    """
+    Busca en el dataset columnas con datos espesificos y los retorna en una lista
+    """
     lista = []
 
     with open(dataset_actual["PATH"], "r",  encoding=dataset_actual["encoding"]) as dataset:
         csv_reader = csv.DictReader(dataset, delimiter=dataset_actual["separador"])
 
-        header = csv_reader.fieldnames                                                              #Lista con los nombres de los registros del dataset
-        
-        traductor, errores = existen_las_columnas(list(filtros.keys()), header)                       #Se le pasa una lista con los nombres de los registros ingresados y del dataset
+        traductor, errores = existen_las_columnas(list(filtros.keys()), csv_reader.fieldnames)  #Se le pasa una lista con los nombres de los registros ingresados y del dataset
 
-        if errores:                                                                                 #Si se ingreso el nombre de una columna que no esta.
-            print(f"Error: Las siguientes columnas no existen en el dataset {errores}")             #Se muestra cuales son.
+        #Se muestra que columnas (columnas ingresadas por el usuario) no se encontraron y retorna una lista vacia.
+        if errores:                                                                                 
+            print(f"Error: Las siguientes columnas no existen en el dataset {errores}")             
             return []
         
         for fila in csv_reader:                 
             coincide_todo = True
 
             for col, val in filtros.items():
-                col = col.lower().strip()
+                col_buscado = traductor[col]
 
-                if fila[col] != str(filtros[col]):                                                  #Si el valor no coincide con el buscado este no se agrega a la lista
+                #Si un valor no coincide con el buscado, se detiene y sigue con la otra fila
+                if fila[col_buscado] != str(val):                                                  
                     coincide_todo = False
                     break
             
@@ -34,7 +37,11 @@ def busqueda_multicriterio(dataset_actual, filtros):
     return lista
 
 def existen_las_columnas(columnas, header):
-    mapa_header = {col.lower().strip(): col for col in header}                                      #Pone en minuscula a los nombres de los registros del dataset y elimina espacios
+    """
+    Retorna un diccionario con las columnas encontradas y un lista con las que no encontro
+    """
+    #Pone en minuscula a los nombres de los registros del dataset y elimina espacios
+    mapa_header = {col.lower().strip(): col for col in header}                                      
 
     traductor = {}
     columnas_invalidas = []
@@ -42,10 +49,13 @@ def existen_las_columnas(columnas, header):
     for col in columnas:
         col_limpia = col.lower().strip()
 
-        if col_limpia in mapa_header:                                                               #Si el nombre del registro ingresado esta en el dataset
-            traductor[col] = mapa_header[col_limpia]                                                #Clave = nombre del registro ingresado, Valor = nombre normalizado
+        #Si el nombre del registro ingresado esta en el dataset se agrega al traductor
+        if col_limpia in mapa_header:                                                               
+            traductor[col] = mapa_header[col_limpia]  #Clave = nombre del registro ingresado, Valor = nombre normalizado
+        
+        #Sino se agrega a una lista con los nombre de registros no encontrados
         else:
-            columnas_invalidas.append(col)                                                          #Sino se agrega a una lista con los nombre de registros no encontrados
+            columnas_invalidas.append(col)  
 
     return traductor, columnas_invalidas
 
@@ -102,37 +112,41 @@ def actualizar_multiples_campos(dataset_actual, id_a_buscar, valor_id, campos_a_
 
 
 #D
-def validacion_de_cambios(columna, nuevo_valor):    
-    if columna in ["decimalLatitude", "latitudeDecimal"]:
-        try:
-            lat = float(nuevo_valor)
-            if not (-90 <= lat <= 90):
-                return False, f"Error: Latitud {lat} fuera del rango global [-90, 90]."
-            if not (LAT_MIN <= lat <= LAT_MAX):
-                return False, f"Error: Latitud {lat} fuera de los límites de América del Sur."
-        except (ValueError, TypeError):
-            return False, "Error: El valor de latitud debe ser numérico."
+def validacion_de_cambios(dataset_actual, fila, cambios):    
+    """
+    Aplica las validacion de valores y consistencias.
+    Retorna si es valido o no. Si no es valido retorna su error.
+    """
+    nueva_fila = fila.copy()
+    nueva_fila.update(cambios)
 
-    elif columna in ["decimalLongitude", "longitudeDecimal"]:
-        try:
-            lon = float(nuevo_valor)
-            if not (-180 <= lon <= 180):
-                return False, f"Error: Longitud {lon} fuera del rango global [-180, 180]."
-            if not (LON_MIN <= lon <= LON_MAX):
-                return False, f"Error: Longitud {lon} fuera de los límites de América del Sur."
-        except (ValueError, TypeError):
-            return False, "Error: El valor de longitud debe ser numérico."
+    #Validacion de valores correctos
+    for columna, nuevo_valor in cambios.items():
+        #A
+        if columna in ["decimalLatitude", "latitudeDecimal", "decimalLongitude", "longitudeDecimal"]:
+            es_valido, error = validar_rango_geo(columna, nuevo_valor)
+        #C
+        elif columna in dataset_actual["atributos_fecha"]:
+            es_valido, error = validar_fecha(nuevo_valor, dataset_actual["formato_fecha"])        
+        #F
+        elif columna == "coordinateUncertaintyInMeters":
+            es_valido, error = validar_incertidumbre_metros(nuevo_valor)
+        #E
+        #Validar countryCode
 
-    elif columna == "countryCode":
-        if nuevo_valor.strip() not in CODIGOS_PAISES:
-            return False, f"Error: El código de país '{nuevo_valor}' no es válido."
+        if not es_valido: 
+            return False, error
 
-    elif columna == "coordinateUncertaintyInMeters":
-        try:
-            val = float(nuevo_valor)
-            if not (0 <= val <= 100):
-                return False, "Error: La incertidumbre debe estar entre 0 y 100 metros."
-        except (ValueError, TypeError):
-            return False, "Error: La incertidumbre debe ser un valor numérico."
+    #Buscar latitud y longitud
+    lat = next(x for x in list(nueva_fila.keys()) if x in ["decimalLatitude", "latitudeDecimal"])
+    lon = next(x for x in list(nueva_fila.keys()) if x in ["decimalLongitude", "longitudeDecimal"])
 
-    return True, "Validación exitosa"
+    #Validacion de consistencias
+    #B
+    valido, error = posee_lat_lon(nueva_fila[lat], nueva_fila[lon])
+    if not valido: return False, error
+    #H
+    valido, error = coordenadas_en_rango(nueva_fila[lat], nueva_fila[lon])
+    if not valido: return False, error
+
+    return True, "Los cambios son validos."
