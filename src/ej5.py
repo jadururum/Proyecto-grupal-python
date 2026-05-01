@@ -1,7 +1,5 @@
 import csv
-import os
-from datetime import datetime
-from ej3 import LAT_MIN, LAT_MAX, LON_MIN, LON_MAX, CODIGOS_PAISES
+from ej3 import validar_rango_geo, validar_fecha, validar_incertidumbre_metros, posee_lat_lon, coordenadas_en_rango
 
 #A
 def busqueda_multicriterio(dataset_actual, filtros):
@@ -15,22 +13,19 @@ def busqueda_multicriterio(dataset_actual, filtros):
 
         traductor, errores = existen_las_columnas(list(filtros.keys()), csv_reader.fieldnames)  #Se le pasa una lista con los nombres de los registros ingresados y del dataset
 
-        #Se muestra que columnas (columnas ingresadas por el usuario) no se encontraron y retorna una lista vacia.
+        #Se muestra que columnas (ingresadas por el usuario) no se encontraron y retorna una lista vacia.
         if errores:                                                                                 
             print(f"Error: Las siguientes columnas no existen en el dataset {errores}")             
             return []
         
         for fila in csv_reader:                 
             coincide_todo = True
-
             for col, val in filtros.items():
                 col_buscado = traductor[col]
-
                 #Si un valor no coincide con el buscado, se detiene y sigue con la otra fila
                 if fila[col_buscado] != str(val):                                                  
                     coincide_todo = False
                     break
-            
             if coincide_todo:                                                                   
                 lista.append(fila)
 
@@ -48,11 +43,9 @@ def existen_las_columnas(columnas, header):
 
     for col in columnas:
         col_limpia = col.lower().strip()
-
         #Si el nombre del registro ingresado esta en el dataset se agrega al traductor
         if col_limpia in mapa_header:                                                               
             traductor[col] = mapa_header[col_limpia]  #Clave = nombre del registro ingresado, Valor = nombre normalizado
-        
         #Sino se agrega a una lista con los nombre de registros no encontrados
         else:
             columnas_invalidas.append(col)  
@@ -73,11 +66,17 @@ def actualizar_un_campo (dataset_actual, id_a_buscar, valor_id, columna_a_buscar
             # por cada fila leo y veo si es el registro que necesito
             writer.writeheader()
             for fila in reader:
-                 if fila[id_a_buscar] == (valor_id):
-                  #si es quien busco, lo copio y reemplazo el valor que quiero cambiar
-                  fila[columna_a_buscar] = valor_nuevo
+                if fila[id_a_buscar] == (valor_id):
+                    #Se actualiza si el campos es valido y registra la actulizacion
+                    es_valido, msj = validacion_de_cambios(dataset_actual, fila, {columna_a_buscar : valor_nuevo})
+                    if es_valido:
+                        fila.update({columna_a_buscar : valor_nuevo})
+                        registrar_operacion(dataset_actual["nombre"], "UPDATE", 1)
+
+                    print(msj)  #Imprime si se pudo hacer la actualizacion o no.
+
                 #de cualquier modo escribo en el archivo nuevo
-                 writer.writerow(fila)
+                writer.writerow(fila)
     except FileNotFoundError:
        print(f"No se encontro el archivo {dataset_actual["PATH"]}")
     except Exception as e:
@@ -99,9 +98,14 @@ def actualizar_multiples_campos(dataset_actual, id_a_buscar, valor_id, campos_a_
                 #recorro las filas del dataset original, si encuentro el id que busco
                 for fila in reader:
                     if fila[id_a_buscar] == valor_id:
-                        # actualizo todos los campos de dicho id
-                        for columna, nuevo_valor in campos_a_actualizar.items():
-                            fila[columna] = nuevo_valor
+                        #Se actualiza si todos sus campos son validos y registra la actulizacion
+                        es_valido, msj = validacion_de_cambios(dataset_actual, fila, campos_a_actualizar)
+                        if es_valido:
+                            fila.update(campos_a_actualizar)
+                            registrar_operacion(dataset_actual["nombre"], "UPDATE", len(list(campos_a_actualizar.keys())))
+
+                        print(msj)  #Imprime si se pudo hacer la actualizacion o no.
+
                     #y de cualquier manera escribo esa fila en el archivo nuevo
                     writer.writerow(fila)
      except FileNotFoundError:
@@ -122,14 +126,11 @@ def validacion_de_cambios(dataset_actual, fila, cambios):
 
     #Validacion de valores correctos
     for columna, nuevo_valor in cambios.items():
-        #A
-        if columna in ["decimalLatitude", "latitudeDecimal", "decimalLongitude", "longitudeDecimal"]:
+        if columna in ["decimalLatitude", "latitudeDecimal", "decimalLongitude", "longitudeDecimal"]:  #A
             es_valido, error = validar_rango_geo(columna, nuevo_valor)
-        #C
-        elif columna in dataset_actual["atributos_fecha"]:
+        elif columna in dataset_actual["atributos_fecha"]:  #C
             es_valido, error = validar_fecha(nuevo_valor, dataset_actual["formato_fecha"])        
-        #F
-        elif columna == "coordinateUncertaintyInMeters":
+        elif columna == "coordinateUncertaintyInMeters":  #F
             es_valido, error = validar_incertidumbre_metros(nuevo_valor)
         #E
         #Validar countryCode
@@ -142,11 +143,10 @@ def validacion_de_cambios(dataset_actual, fila, cambios):
     lon = next(x for x in list(nueva_fila.keys()) if x in ["decimalLongitude", "longitudeDecimal"])
 
     #Validacion de consistencias
-    #B
-    valido, error = posee_lat_lon(nueva_fila[lat], nueva_fila[lon])
+    valido, error = posee_lat_lon(nueva_fila[lat], nueva_fila[lon])  #B
     if not valido: return False, error
-    #H
-    valido, error = coordenadas_en_rango(nueva_fila[lat], nueva_fila[lon])
+
+    valido, error = coordenadas_en_rango(nueva_fila[lat], nueva_fila[lon])  #H
     if not valido: return False, error
 
     return True, "Los cambios son validos."
