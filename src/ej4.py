@@ -1,7 +1,7 @@
 import csv
 from datetime import datetime
 from src.ej2 import getColumnas
-from src.ej3 import posee_lat_lon, validar_fecha, validar_latitud, validar_longitud
+from src.ej3 import posee_lat_lon, validar_fecha, validar_latitud, validar_longitud, validar_incertidumbre_metros
 from constantes import CODIGOS_PAISES, LAT_MIN, LAT_MAX, LON_MIN, LON_MAX, DATASETS_INFO
 import src.ej7 as log
 #diccionario del ejercicio A(provisional)
@@ -57,23 +57,6 @@ def validar_country_code_registro(country_code):
         return False
     return True
 
-def validar_incertidumbre_registro(incertidumbre):
-    """
-    Valida que la incertidumbre recibida sea numérica y
-    esté entre 0 y 100.
-    Retorna un boolean.
-    """
-    s_incertidumbre=incertidumbre.strip()
-
-    if not s_incertidumbre:
-        return False
-    try:
-        f_incertidumbre=float(s_incertidumbre)
-        if not (0 <= f_incertidumbre <= 100):
-            return False
-        return True
-    except (ValueError, TypeError):
-        return False
 
 # Función principal
 
@@ -109,12 +92,12 @@ def validar_registro(registro,dataset_actual):
         if not codigo_valido:
             return False
     
-    incertidumbre=registro.get("coordinateUncertaintyInMeters")
-    if incertidumbre is not None:
-        incertidumbre_valido=validar_incertidumbre_registro(incertidumbre)
-        if not incertidumbre_valido:
+    valor_incertidumbre=registro.get("coordinateUncertaintyInMeters")
+    if valor_incertidumbre is not None:
+        incertidumbre = validar_incertidumbre_metros(valor_incertidumbre)
+        if not incertidumbre:
             return False
-    
+
     return True
 
 #ejercicio D
