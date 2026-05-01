@@ -79,7 +79,30 @@ def posee_lat_lon(latitud, longitud):
         
 # Ejercicio C
 
-def validar_fecha(dataset_actual):
+def validar_fecha(valor_celda, formato_fecha):
+    """
+    Valida si un valor de fecha es correcto según el formato especificado.
+    Retorna una tupla (es_valida, motivo) donde es_valida es un booleano que indica si la fecha es válida o no,
+    y motivo es un string que explica la razón en caso de que la fecha no sea válida.
+    """
+    año_actual = datetime.now().year
+
+    if not valor_celda:
+        return False, "Fecha vacía"
+    
+    try:
+        fecha_obj=datetime.strptime(valor_celda, formato_fecha) # Intento convertir el valor a un objeto datetime usando el formato especificado
+        
+        if fecha_obj.year > año_actual:
+            return False, "Fecha posterior al año actual"
+        else:
+            return True, "Fecha válida"
+    
+    except ValueError:
+        return False, "Formato de fecha inválido o fecha inexistente"
+
+
+def Detector_fechas_invalidas(dataset_actual):
     """
     Detecta si un string es una fecha con formato inválido, no real
     o posterior al año actual, usando la libreria datetime.
@@ -94,35 +117,24 @@ def validar_fecha(dataset_actual):
         # Obtenemos índices de los atributos con fechas
         indices_de_atributos_fechas = [header.index(c) for c in dataset_actual["atributos_fechas"]]
 
+        # Obtengo el ID para poder identificar los registros con fechas inválidas
+        pos_id = header.index("id") if "id" in header else header.index("gbifID")
+        formato_fecha = dataset_actual["formato_fecha"] # Obtengo el formato de fecha del dataset
         # Recorro
-        for num_fila, fila in enumerate(csv_reader, 2):
+        for fila in csv_reader:
+            id_registro = fila[pos_id].strip() # Obtenemos el ID del registro para identificarlo en caso de error
+            
             for i in indices_de_atributos_fechas:
                 nombre_columna=header[i]
                 valor_celda = fila[i].strip()
                 
-                error = False
-                motivo = ""
+                es_valida,motivo=fecha_es_valida(valor_celda, formato_fecha)
                 
-                # Validamos
-                if not valor_celda:
-                    error = True
-                    motivo = "Celda vacía"
-                else:
-                    try:
-                        # Usamos el formato de fecha válida que agregamos al diccionario
-                        fecha_obj = datetime.strptime(valor_celda, dataset_actual["formato_fecha"])
-                        if fecha_obj.year > año_actual:
-                            error = True
-                            motivo = "Fecha futura"
-                    # Uso manejo de errores
-                    except ValueError:
-                        error = True
-                        motivo = "Formato inválido o fecha inexistente"
-                # Guardamos si hubo error
-                if error:
+                if not es_valida:
                     if nombre_columna not in fechas_inv_por_columna:
-                        fechas_inv_por_columna[nombre_columna] = [] 
-                    fechas_inv_por_columna[nombre_columna].append(f"{valor_celda}({motivo})")
+                        fechas_inv_por_columna[nombre_columna] = []
+
+                    fechas_inv_por_columna[nombre_columna].append(f"ID: {id_registro} - {valor_celda} ({motivo})")
                     
     return fechas_inv_por_columna
 
@@ -249,56 +261,56 @@ def generar_resumen_calidad(dataset_actual):
     return resumen
 
 
-#ejercicio 3H 
-def validar_coordenadas(dataset_actual):
-    registros = {} #aca guardo el numero de registro y si son validas su latitud y longitud
 
-    with open(dataset_actual["PATH"], "r", encoding=(dataset_actual["encoding"])) as dataset:
-        csv_reader = csv.reader(dataset, delimiter=(dataset_actual["separador"]))
-        
-        header = next(csv_reader)
 
-        #me guardo las posiciones de las columnas que quiero analizar
-        pos_latitud = header.index("decimalLatitude") if "decimalLatitude" in header else header.index("latitudeDecimal")
-        pos_longitud = header.index("decimalLongitude") if "decimalLongitude" in header else header.index("longitudeDecimal")
-        pos_id = header.index("id") if "id" in header else header.index("gbifID")
+# Ejercicio 3.I
 
-        for fila in csv_reader :
-            id = fila[pos_id].strip()
-            latitud = fila[pos_latitud].strip()     #tomo lo que hay en las columnas que quiero analizar
-            longitud = fila[pos_longitud].strip()   #uso .strip() para asegurarme de que los valores vacíos con espacios también se detecten como nulos
-
-            #valido los datos
-            # solo valido si no están vacíos
-            if latitud != "" and longitud != "":
-                lat = float(latitud)
-                lon = float(longitud)
-
-                mensaje = coordenadas_en_rango(lat,lon)[1]
-                registros [id] = mensaje
-            
-
-        return registros
+def validad_latitud(valor_latitud):
+    """
+    Valida si un valor de latitud es correcto.
+    Retorna una tupla (es_valida, motivo) donde es_valida es un booleano que indica si la latitud es válida o no,
+    y motivo es un string que explica la razón en caso de que la latitud no sea válida.
+    """
+    if valor_latitud == "":
+        return False, "Falta el dato de latitud"
     
-
-    def coordenadas_en_rango(lat, lon):
-        """Valida si las coordenadas estan dentro de los limites
-           si lo estan retornara true, sino false,
-           ademas devuelve un texto indicando el estado, el cual lo usare en la funcion
-           3H para cargarlo en el diccionario"""
-
-        if not (LAT_MIN <= lat <= LAT_MAX):
-            return False, "Latitud fuera de rango"
-        elif not (LON_MIN <= lon <= LON_MAX):
-            return False, "Longitud fuera de rango"
+    try:
+        latitud = float(valor_latitud)
+        if not (-90 <= latitud <= 90):
+            return False, f"Coordenadas inválidas: {valor_latitud}"
+        elif not (LAT_MIN <= latitud <= LAT_MAX):
+            return False, f"Fuera de América del sur: {valor_latitud}"
         else:
-            return True, "Latitud y Longitud entre los rangos adecuados"
+            return True, "Latitud válida"
+    
+    except (ValueError, TypeError):
+        return False, f"Formato no numérico: {valor_latitud}"
 
-# Ejercicio 3.I(Latitud)
+def validad_longitud(valor_longitud):
+    """
+    Valida si un valor de longitud es correcto.
+    Retorna una tupla (es_valida, motivo) donde es_valida es un booleano que indica si la longitud es válida o no,
+    y motivo es un string que explica la razón en caso de que la longitud no sea válida.
+    """
+    if valor_longitud == "":
+        return False, "Dato longitud no existe."
+    
+    try:
+        longitud = float(valor_longitud)
+        if not (-180 <= longitud <= 180):
+            return False, f"Coordenadas inválidas: {valor_longitud}"
+        elif not (LON_MIN <= longitud <= LON_MAX):
+            return False, f"Fuera de América del sur: {valor_longitud}"
+        else:
+            return True, "Longitud válida"
+    
+    except (ValueError, TypeError):
+        return False, f"Formato no válido: {valor_longitud}"
 
+# Agrupo validaciones latitud
 def agrupar_validaciones_latitud(dataset_actual):
     """
-    Agrupa todas las lógicas de validación para latitud(Punto A, B y H)
+    Agrupa todas las lógicas de validación para latitud.
     """
     errores_latitud = {} # Creo un diccionario para guardar los registros y su motivo de error
 
@@ -315,30 +327,18 @@ def agrupar_validaciones_latitud(dataset_actual):
             id_registro = fila[pos_id].strip()
             valor_latitud = fila[pos_latitud].strip()
 
-            # Lógica del Punto B
-            if valor_latitud == "":
-                errores_latitud[id_registro] = "Falta el dato de latitud"
-                continue 
-
-            # Lógica del Punto A
-            try:
-                latitud = float(valor_latitud)
-                if not (-90 <= latitud <= 90):
-                    errores_latitud[id_registro] = f"Coordenadas inválidas: {valor_latitud}"              
-               
-                # Lógica del Punto H
-                elif not (LAT_MIN <= latitud <= LAT_MAX):
-                    errores_latitud[id_registro] = f"Fuera de América del sur: {valor_latitud}"
-                    
-            except (ValueError, TypeError):
-                errores_latitud[id_registro] = f"Formato no numérico: {valor_latitud}"
-
+            # Llamamos a la función de validación de latitud
+            es_valida, motivo = validad_latitud(valor_latitud)
+            
+            if not es_valida:
+                errores_latitud[id_registro] = motivo
+    
     return errores_latitud
-
-# Ejercicio 3-I (Longitud)
+              
+# Agrupo validaciones longitud
 def agrupar_validaciones_longitud(dataset_actual):
     """
-    Agrupa todas las lógicas de validación para longitud (Punto A, B y H).
+    Agrupa todas las lógicas de validación para longitud.
     """
     errores_longitud = {} # Creo un diccionario para guardar los registros y su motivo de error.
 
@@ -355,22 +355,10 @@ def agrupar_validaciones_longitud(dataset_actual):
             id_registro = fila[pos_id].strip()
             valor_longitud = fila[pos_longitud].strip()
 
-            # Lógica del Punto B
-            if valor_longitud == "":
-                errores_longitud[id_registro] = "Dato longitud no existe."
-                continue
+            # Llamamos a la función de validación de longitud
+            es_valida, motivo = validad_longitud(valor_longitud)
 
-            # Lógica del Punto A
-            try:
-                longitud = float(valor_longitud)
-                if not (-180 <= longitud <= 180):
-                    errores_longitud[id_registro] = f"Coordenadas inválidas: {valor_longitud}"
-                
-                # Lógica del Punto H
-                elif not (LON_MIN <= longitud <= LON_MAX):
-                    errores_longitud[id_registro] = f"Fuera de América del sur: {valor_longitud}"
-                    
-            except (ValueError, TypeError):
-                errores_longitud[id_registro] = f"Formato no válido: {valor_longitud}"
+            if not es_valida:
+                errores_longitud[id_registro] = motivo
 
     return errores_longitud
