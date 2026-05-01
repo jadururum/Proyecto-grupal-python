@@ -128,7 +128,7 @@ def detector_fechas_invalidas(dataset_actual):
                 nombre_columna=header[i]
                 valor_celda = fila[i].strip()
                 
-                es_valida,motivo=fecha_es_valida(valor_celda, formato_fecha)
+                es_valida,motivo = validar_fecha(valor_celda, formato_fecha)
                 
                 if not es_valida:
                     if nombre_columna not in fechas_inv_por_columna:
