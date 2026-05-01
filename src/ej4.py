@@ -1,6 +1,7 @@
 import csv
 from datetime import datetime
 from src.ej2 import getColumnas
+from src.ej3 import posee_lat_lon, validar_fecha, validar_latitud, validar_longitud
 from constantes import CODIGOS_PAISES, LAT_MIN, LAT_MAX, LON_MIN, LON_MAX, DATASETS_INFO
 import src.ej7 as log
 #diccionario del ejercicio A(provisional)
@@ -42,57 +43,6 @@ def generar_registro_vacio(columnas):
 
 
 # Ejercicio C
-"""
-Funciones que implementan la lógica de validación de funciones
-hechas anteriormente, pero adaptadas para un solo registro.
-"""
-def validar_coordenadas_registro(lat,lon):
-    """
-    Valida que tanto latitud como longitud existan,
-    tengan formato correcto y estén dentro del rango.
-    Retorna un boolean.
-    """
-    lat=lat.strip()
-    lon=lon.strip()
-    # Lógica ejercicio B
-    if lat != "" and lon == "":
-        return False
-    if lat == "" and lon != "":
-        return False
-    if lat == "" and lon == "":
-        return False
-    # Lógica ejercicio A y H
-    try:
-       latitud=float(lat)
-       longitud=float(lon)
-       if not (-90 <= latitud <= 90) or not (-180 <= longitud <=180):
-           return False 
-       if not (LAT_MIN <= latitud <= LAT_MAX) or not (LON_MIN <= longitud <= LON_MAX):
-           return False     
-    except(ValueError,TypeError):
-        return False
-    return True
-
-def validar_fechas_registro(fecha, formato):
-    """
-    Valida que el formato de fecha ingresado tenga
-    formato válido, real y con fechas no futuras,
-    usando la librería datetime.
-    Retorna un boolean.
-    """
-    s_fecha=fecha.strip()
-    año_actual=datetime.now().year
-
-    if not s_fecha:
-        return False
-    try:
-        fecha_obj=datetime.strptime(s_fecha,formato)
-        if fecha_obj.year > año_actual:
-            return False
-        return True
-
-    except ValueError:
-        return False
 
 def validar_country_code_registro(country_code):
     """
@@ -133,17 +83,22 @@ def validar_registro(registro,dataset_actual):
     validación para un registro.
     Retorna un boolean.
     """
+    # Primero valido que tenga latitud y longitud, y que sean válidas
     lat=registro.get("decimalLatitude","") or registro.get("latitudeDecimal","")
     lon=registro.get("decimalLongitude","") or registro.get("longitudeDecimal","")
 
-    coordenadas_validas=validar_coordenadas_registro(lat,lon)
-    if not coordenadas_validas:
-        return False
-    fecha= registro.get("eventDate","")
-    formato_fecha=dataset_actual.get("formato_fecha")
+    lat_valida,_=validar_latitud(lat)
+    lon_valida,_=validar_longitud(lon)
 
-    fecha_valida= validar_fechas_registro(fecha,formato_fecha)
-    if not fecha_valida:
+    if not lat_valida or not lon_valida:
+        return False
+    
+    # Luego valido la fecha, si el dataset tiene la columna de fecha
+    fecha = registro.get("eventDate") or registro.get("modified") or registro.get("dateIdentified")
+    formato_fecha = dataset_actual.get("formato_fecha")
+
+    es_fecha_valida,_ = validar_fecha(fecha, formato_fecha)
+    if not es_fecha_valida:
         return False
     
     # Por si tiene countryCode o coordinateUncertaintyInMeters:
