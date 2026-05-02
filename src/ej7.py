@@ -1,11 +1,18 @@
 from pathlib import Path
 from datetime import datetime
 
+def obtener_fecha_y_hora_actual():
+    # obtener la fecha y hora actual
+    fecha_hora_actual = datetime.now()
+    # formatear la fecha y hora en el formato deseado
+    fecha_hora_formateada = fecha_hora_actual.strftime("%Y-%m-%d %H:%M:%S")
+    return fecha_hora_formateada
+
 #Ejercicio 7.B
 
 def registrar_en_log(dataset_actual, operacion, cantidad, error = 0):
     # Defino el formato
-    fecha = 1234 #Acá tengo que llamar a la función 7.A
+    fecha = obtener_fecha_y_hora_actual()
     if error == 0:
      linea = f"{fecha} | {dataset_actual['nombre']} | {operacion} | {cantidad} registros\n"
     else:
@@ -26,7 +33,7 @@ def registrar_operacion(nombre, operacion, cant_registros):
     cantidad de registros afectados.
     """
 
-    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S") #Deberia ir la funcion 7.A
+    timestamp = obtener_fecha_y_hora_actual()
     
     try:
         with open(Path('..') / "logs" / "operations.log", "a", encoding="utf-8") as log:
