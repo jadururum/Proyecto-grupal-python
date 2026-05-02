@@ -1,9 +1,14 @@
 import csv
 # Este modulo imprime las diez primeras filas del dataset
-# Es el ejercicio 2. A
+# Ejercicio 2. A
 def printDiez(dataset_actual):
+    """
+    Funcion printDiez recibe la informacion de un dataset e imprime sus primeras 10 filas en terminal
+    No retorna nada
+    """
     #Abro el dataset con los datos que me paso el programa principal
-    with open(dataset_actual["PATH"], "r", encoding=(dataset_actual["encoding"])) as dataset:
+    try:
+     with open(dataset_actual["PATH"], "r", encoding=(dataset_actual["encoding"])) as dataset:
         csv_reader = csv.reader(dataset, delimiter=(dataset_actual["separador"]))
         for i, row in enumerate(csv_reader):
             #repito las primeras 10 filas del dataset
@@ -11,16 +16,26 @@ def printDiez(dataset_actual):
              break
         # Esto alinea cada columna a la izquierda con 20 espacios y las imprime
             print("|".join(f"{col:<20}" for col in row))
-
+    except FileNotFoundError:
+        print(f"Error: Archivo {dataset_actual["PATH"]} no encontrado")
+    except Exception as e:
+        print(f"Error: {e}")
 #Este modulo imprime todas las columnas del dataset
 # Ejercicio 2. B
 def getColumnas(dataset_actual):
+    """
+    Funcion getColumnas recibe la informacion de un dataset y retorna una lista con todas las columnas del dataset, los encabezados
+    """
     #Abro el dataset con los datos que me paso el programa principal
-    with open(dataset_actual["PATH"], "r", encoding=(dataset_actual["encoding"])) as dataset:
+    try:
+     with open(dataset_actual["PATH"], "r", encoding=(dataset_actual["encoding"])) as dataset:
         csv_reader = list(csv.reader(dataset, delimiter=(dataset_actual["separador"])))
     #devuelvo las columnas
-    return csv_reader[0]
-#aca lo malo es que no es particularmente eficiente ya que cargo todo el dataset a la memoria ram, se deberia optimizar eventualmente
+     return csv_reader[0]
+    except FileNotFoundError:
+        print(f"Error: Archivo {dataset_actual["PATH"]} no encontrado")
+    except Exception as e:
+        print(f"Error: {e}")
 
 # Ejercicio 2.C
 def return_index_position(header: list):
@@ -51,6 +66,9 @@ def return_total_records(dataset_actual):
 
 # Ejercicio 2.E
 def columnas_valores_nul(dataset_actual):
+    """
+        funcion columnas_valores_null recibe la informacion de un dataset y retorna una lista con los nombres de las columnas que tienen todos sus valores nulos o vacios
+    """
     columnas = set() #conjunto para anotar las columnas con valores nulos, y que estas no se repitan
     with open(dataset_actual["PATH"], "r", encoding=(dataset_actual["encoding"])) as dataset:
         csv_reader = csv.reader(dataset, delimiter=(dataset_actual["separador"]))
@@ -69,6 +87,9 @@ def columnas_valores_nul(dataset_actual):
 
 # Ejercicio 2 F
 def procentaje_columnas(dataset_actual) :
+    """
+        funcion porcentaje_columnas toma los datos de un dataset y retorna un diccionario con el porcentaje de campos vacios que tiene cada columna del dataset
+    """
     with open(dataset_actual["PATH"], "r", encoding=(dataset_actual["encoding"])) as dataset:
         csv_reader = csv.reader(dataset, delimiter=(dataset_actual["separador"]))
 
@@ -100,42 +121,51 @@ def procentaje_columnas(dataset_actual) :
         
 # Ejercicio 2.G
 def cant_valores_distintos(columna, diccionario, dataset_actual):
+    """
+    funcion que recibe el nombre de una columna, un diccionario de las columnas de un dataset y la informacion de dicho dataset
+    retorna la cantidad de valores distintos que tiene dicha columna del dataset, o -1 en caso de que la columna no exista
+    """
+    #Si la columna no existe en el dataset, imprimo y salgo
     if not columna in diccionario:                                          
         print("La columna que ingreso no existes en el dataset actual.")
         return -1
-    
+    #Tomo la posicion en la que se encuentra la columna dentro del dataset
     pos = diccionario[columna]
 
     valores = set()
-
+    #abro el dataset y agrego el valor al set, si es que no se encuentra ya. Por lo que solo tengo valores distintos en el mismo
     with open(dataset_actual["PATH"], "r", encoding=dataset_actual["encoding"]) as dataset:
         csv_reader = csv.reader(dataset, delimiter=dataset_actual["separador"])
-        header = next(csv_reader)
         for row in csv_reader:
             valores.add(row[pos])
-    
+    #retorno la longitud de mi set, o sea, de los valores distintos que tiene la columna
     return len(valores)
     
 
 # Ejercicio 2.H
 def frecuencia_de_valores(columna, diccionario, dataset_actual):
+    """
+    Funcion que recibe el nombre de una columna, un diccionario de las columnas de un dataset y la informacion de dicho dataset
+    """
+    #si la columna no esta en el dataset, salgo
     if not columna in diccionario:
         print("La columna que ingreso no existes en el dataset actual.")
         return {}
-
+    #guardo la posicion de la columna
     pos = diccionario[columna]
-
+    #diccionario para guardar los valores y sus contadores
     valores = {}
-
+    #abro el dataset y lo recorro
     with open(dataset_actual["PATH"], "r", encoding=dataset_actual["encoding"]) as dataset:
         csv_reader = csv.reader(dataset, delimiter=dataset_actual["separador"])
-        header = next(csv_reader)
         for row in csv_reader:
+            #si el valor ya esta en mi diccionario, sumo 1 al contador
             if row[pos] in valores:
                 valores[row[pos]] += 1
+            #sino, lo agrego y comienzo el contador en 1
             else:
                 valores[row[pos]] = 1
-
+#retorno el diccionario con los valores y sus contadores
     return valores
 
 # Ejercicio 2.I
@@ -210,19 +240,21 @@ def analizar_columna(dataset_actual, nombre_columna, tipo):
             return {"texto min": minimo, "texto max": maximo}
         
 #2J:
-"""
-Retorna una lista de columnas donde todos
-los registros son nulos
-"""
 
 def columnas_completamente_nulas(dataset_actual):
+    """
+    Retorna una lista de columnas donde todos
+    los registros son nulos
+    """
+    #llamo a la funcion implementada anteriormente para saber que columnas estan vacias
     porcentajes = procentaje_columnas(dataset_actual) 
+    #lista de columnas vacias
     columnas_nulas = []
-    
     for columna, porcentaje in porcentajes.items():
         if porcentaje == 100:
+            #si la columna esta vacia, la agrego a la lista
             columnas_nulas.append(columna)
-            
+    
     return "No tiene columnas vacias" if len(columnas_nulas) == 0 else columnas_nulas
     
     
