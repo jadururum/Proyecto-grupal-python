@@ -152,4 +152,42 @@ def eliminar_registros(dataset_actual, columna, condicion, valor):
     except Exception as e:
         print(f"Error: {e}")
         registrar_en_log(dataset_actual, "DELETE", 0, error=1)
+        
+# Ejercicio 6E
+def sanitizar_dataset(dataset_actual):
+    ids_invalidos = set()
+    
+    #coordenadas geograficas 
+    contador, filas = detectar_errores_geograficos(dataset_actual)
+    
+    for fila in filas:
+        id = fila["id"] if "id" in fila else fila["gbifID"]
+        ids_invalidos.add(id)
+        
+    #coordenadas incompletas
+    coords = analizar_coordenadas(dataset_actual)
+    for id in coords:
+        ids_invalidos.add(id)
+    
+    #id repetidos 
+    ids_invalidos.update(detectar_registros_con_id_repetidos(dataset_actual))
+    
+    #contrycode invalidos
+    ids_invalidos.update(country_codes_invalidos(dataset_actual))
+    
+    registros_eliminados = 0
+    with open(dataset_actual["PATH"], "r", encoding=dataset_actual["encoding"]) as original:
+        with open(dataset_actual["PATH_SALIDA"], "w", encoding=dataset_actual["encoding"], newline="") as nuevo:
+            reader = csv.DictReader(original, delimiter=dataset_actual["separador"])
+            writer = csv.DictWriter(nuevo, fieldnames=reader.fieldnames, delimiter=dataset_actual["separador"])
+            
+            writer.writeheader()
+            
+            for fila in reader:
+                id_fila = fila["id"] if "id" in fila else fila["gbifID"] 
+                
+                if id_fila not in ids_invalidos:
+                    writer.writerow(fila)
+                else:
+                    registros_eliminados += 1
 
