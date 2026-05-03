@@ -1,7 +1,7 @@
 import csv
 from datetime import datetime
 from src.ej2 import getColumnas
-from src.ej3 import posee_lat_lon, validar_fecha, validar_latitud, validar_longitud, validar_incertidumbre_metros
+from src.ej3 import validar_fecha, validar_incertidumbre_metros, validad_latitud, validad_longitud
 from constantes import CODIGOS_PAISES, LAT_MIN, LAT_MAX, LON_MIN, LON_MAX, DATASETS_INFO
 import src.ej7 as log
 #diccionario del ejercicio A(provisional)
@@ -57,7 +57,6 @@ def validar_country_code_registro(country_code):
         return False
     return True
 
-
 # Función principal
 
 def validar_registro(registro,dataset_actual):
@@ -70,8 +69,8 @@ def validar_registro(registro,dataset_actual):
     lat=registro.get("decimalLatitude","") or registro.get("latitudeDecimal","")
     lon=registro.get("decimalLongitude","") or registro.get("longitudeDecimal","")
 
-    lat_valida,_=validar_latitud(lat)
-    lon_valida,_=validar_longitud(lon)
+    lat_valida,_= validad_latitud(lat)
+    lon_valida,_= validad_longitud(lon)
 
     if not lat_valida or not lon_valida:
         return False
