@@ -155,11 +155,9 @@ def eliminar_registros(dataset_actual, columna, condicion, valor):
         
 # Ejercicio 6E
 def sanitizar_dataset(dataset_actual):
-    #Un diccionario con el informe de los registros que se eliminaron
-    informe = {"cant eliminados" : 0,
-            "porcentaje" : 0.0,
-            "motivos" : []}
-    #Lista de los ID
+    informe = {"cant eliminados": 0,
+               "porcentaje": 0.0,
+               "motivos": []}
     ids_procesados = set()
 
     with open(dataset_actual["PATH"], "r", encoding=dataset_actual["encoding"]) as original:
@@ -168,7 +166,6 @@ def sanitizar_dataset(dataset_actual):
             writer = csv.DictWriter(nuevo, fieldnames=reader.fieldnames, delimiter=dataset_actual["separador"])
             
             writer.writeheader()
-            #La clave del la primera posicion que es el ID
             clave_id = reader.fieldnames[0] 
 
             total_registros = 0
@@ -176,23 +173,24 @@ def sanitizar_dataset(dataset_actual):
                 total_registros += 1
                 id_actual = fila[clave_id]
 
-                #Comprueba que no este repetido
                 if id_actual in ids_procesados:
-                    informer["cant eliminados"] += 1
-                    informe["motivos"].append({"id" : id_actual, "eliminado" : "ID repetido"})
+                    informe["cant eliminados"] += 1
+                    informe["motivos"].append({"id": id_actual, "eliminado": "ID repetido"})
                     continue
 
                 es_valido, msj = validacion_de_cambios(dataset_actual, fila, fila)
 
-                #Comprueba que los demas campos cumplan las condiciones
                 if es_valido:
                     ids_procesados.add(id_actual)
                     writer.writerow(fila)
                 else:
                     informe["cant eliminados"] += 1
-                    informe["motivos"].append({"id" : id_actual, "eliminado" : msj})
+                    informe["motivos"].append({"id": id_actual, "eliminado": msj})
     
     if total_registros > 0:
-        informe["porcentaje"] = (informe["cant eliminados"]*100) / total_registros
+        informe["porcentaje"] = (informe["cant eliminados"] * 100) / total_registros
+
+    #Una vez terminado registro en el log las eliminaciones  (ejercicio 7E)
+    registrar_en_log(dataset_actual, "DELETE", informe["cant eliminados"])
 
     return informe
