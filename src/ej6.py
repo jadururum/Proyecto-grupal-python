@@ -155,39 +155,44 @@ def eliminar_registros(dataset_actual, columna, condicion, valor):
         
 # Ejercicio 6E
 def sanitizar_dataset(dataset_actual):
-    ids_invalidos = set()
-    
-    #coordenadas geograficas 
-    contador, filas = detectar_errores_geograficos(dataset_actual)
-    
-    for fila in filas:
-        id = fila["id"] if "id" in fila else fila["gbifID"]
-        ids_invalidos.add(id)
-        
-    #coordenadas incompletas
-    coords = analizar_coordenadas(dataset_actual)
-    for id in coords:
-        ids_invalidos.add(id)
-    
-    #id repetidos 
-    ids_invalidos.update(detectar_registros_con_id_repetidos(dataset_actual))
-    
-    #contrycode invalidos
-    ids_invalidos.update(country_codes_invalidos(dataset_actual))
-    
-    registros_eliminados = 0
+    #Un diccionario con el informe de los registros que se eliminaron
+    informe = {"cant eliminados" : 0,
+            "porcentaje" : 0.0,
+            "motivos" : []}
+    #Lista de los ID
+    ids_procesados = set()
+
     with open(dataset_actual["PATH"], "r", encoding=dataset_actual["encoding"]) as original:
         with open(dataset_actual["PATH_SALIDA"], "w", encoding=dataset_actual["encoding"], newline="") as nuevo:
             reader = csv.DictReader(original, delimiter=dataset_actual["separador"])
             writer = csv.DictWriter(nuevo, fieldnames=reader.fieldnames, delimiter=dataset_actual["separador"])
             
             writer.writeheader()
-            
+            #La clave del la primera posicion que es el ID
+            clave_id = reader.fieldnames[0] 
+
+            total_registros = 0
             for fila in reader:
-                id_fila = fila["id"] if "id" in fila else fila["gbifID"] 
-                
-                if id_fila not in ids_invalidos:
+                total_registros += 1
+                id_actual = fila[clave_id]
+
+                #Comprueba que no este repetido
+                if id_actual in ids_procesados:
+                    informer["cant eliminados"] += 1
+                    informe["motivos"].append({"id" : id_actual, "eliminado" : "ID repetido"})
+                    continue
+
+                es_valido, msj = validacion_de_cambios(dataset_actual, fila, fila)
+
+                #Comprueba que los demas campos cumplan las condiciones
+                if es_valido:
+                    ids_procesados.add(id_actual)
                     writer.writerow(fila)
                 else:
-                    registros_eliminados += 1
+                    informe["cant eliminados"] += 1
+                    informe["motivos"].append({"id" : id_actual, "eliminado" : msj})
+    
+    if total_registros > 0:
+        informe["porcentaje"] = (informe["cant eliminados"]*100) / total_registros
 
+    return informe
