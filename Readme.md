@@ -29,3 +29,8 @@ Tosetti Juan Ignacio
  jupyter notebook
 
  -Esto abrirá una pestaña en el navegador. Ve hasta la carpeta notebooks/ y abre el archivo deseado (ejemplo: notebooks/ej4_insercion_de_registros.ipynb).
+
+ # Ejecutar la aplicación de Streamlit
+ streamlit run Inicio.py
+
+ -Esto abrirá una pestaña en el navegador, con la página principal del proyecto. A la izquierda está la sidebar de navegación para las distinas partes de la página.
