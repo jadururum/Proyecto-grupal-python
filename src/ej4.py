@@ -2,31 +2,9 @@ import csv
 from datetime import datetime
 from src.ej2 import getColumnas
 from src.ej3 import validar_fecha, validar_incertidumbre_metros, validad_latitud, validad_longitud
-from constantes import CODIGOS_PAISES, LAT_MIN, LAT_MAX, LON_MIN, LON_MAX, DATASETS_INFO
+from constantes import CODIGOS_PAISES, LAT_MIN, LAT_MAX, LON_MIN, LON_MAX, DATASETS_INFO,Datasets
 import src.ej7 as log
 #diccionario del ejercicio A(provisional)
-Datasets = {
-    "xenocanto": {
-        "catalogNumber" : "XC999540",
-        "basisOfRecord" : "HumanObservation / MachineObservation",
-        "collectionCode": "Wildlife sounds - Birds",
-        "genus": "Elaenia / Vanellus"
-    },
-    "inaturalist": {
-        "modified": "2020-10-27T19:46:33Z",
-        "collectionCode": "Observations",
-        "catalogNumber": "42369866",
-        "identifiedBy": "Lucas Rubio",
-        "captive": "wild"
-    },
-    "iadiza": {
-        "collectionCode": "COI",
-        "basisOfRecord" : "PRESERVED_SPECIMEN",
-        "recordedBy" : "R.G. Spurr / Miguel I. Christie",
-        "occurrenceStatus" : "PRESENT",
-        "continent" : "SOUTH_AMERICA"
-    }
-}
 
 
 # Ejercicio B
