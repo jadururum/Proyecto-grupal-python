@@ -262,8 +262,8 @@ def generar_resumen_calidad(dataset_actual):
     resumen = {}
     resumen["total_registros"] = return_total_records(dataset_actual) #Función del ej2 
     
-    # Desmpaquetar valores de verificar_latitude_longitude
-    contador, lista  = vereficar_latitude_longitude(dataset_actual) 
+    # Desmpaquetar valores de detectar_errores_geograficos (contador, lista de registros incorrectos)
+    contador, lista  = detectar_errores_geograficos(dataset_actual) 
     resumen["coordenadas_invalidas"] = contador
     
     # Fechas inválidas
