@@ -140,10 +140,10 @@ def validar_country_code_registro(country_code):
     """
     codigo= country_code.strip()
     if not codigo:
-        return False
+        return False, "Error. valor invalido"
     if codigo not in CODIGOS_PAISES:
-        return False
-    return True
+        return False, "Error. este codigo no existe."
+    return True, ""
 
 # Función principal
 
@@ -204,8 +204,8 @@ def validacion_de_cambios(dataset_actual, fila, cambios):
             es_valido, error = validar_fecha(nuevo_valor, dataset_actual["formato_fecha"])        
         elif columna == "coordinateUncertaintyInMeters":  #F
             es_valido, error = validar_incertidumbre_metros(nuevo_valor)
-        #E
-        #Validar countryCode
+        elif columna == "countryCode":
+            es_valido, error = validar_country_code_registro(nuevo_valor)
 
         if not es_valido: 
             return False, error
