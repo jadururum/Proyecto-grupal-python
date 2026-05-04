@@ -267,7 +267,7 @@ def generar_resumen_calidad(dataset_actual):
     resumen["coordenadas_invalidas"] = contador
     
     # Fechas inválidas
-    fechas = validar_fecha(dataset_actual) 
+    fechas = detector_fechas_invalidas(dataset_actual) 
     total_fechas_invalidas = sum(len(lista) for lista in fechas.values()) # Sumo la cantidad de fechas inválidas por cada columna
     resumen["fechas_invalidas"] = total_fechas_invalidas
     
