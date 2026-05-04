@@ -1,1 +1,2 @@
 streamlit ==  1.57.0
+jupyter == 7.7.5
