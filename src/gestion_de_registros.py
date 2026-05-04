@@ -256,7 +256,8 @@ def sanitizar_dataset(dataset_actual):
                     informe["cant eliminados"] += 1
                     informe["motivos"].append({"id": id_actual, "eliminado": "ID repetido"})
                     continue
-
+                
+                # validacion_decambios esta en ej5.py, D 
                 es_valido, msj = validacion_de_cambios(dataset_actual, fila, fila)
 
                 if es_valido:
