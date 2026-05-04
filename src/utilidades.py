@@ -1,0 +1,133 @@
+import csv
+from datetime import datetime
+from pathlib import Path
+
+# Ejercicio 2. B
+def getColumnas(dataset_actual):
+    """
+    Funcion getColumnas recibe la informacion de un dataset y retorna una lista con todas las columnas del dataset, los encabezados
+    """
+    #Abro el dataset con los datos que me paso el programa principal
+    try:
+     with open(dataset_actual["PATH"], "r", encoding=(dataset_actual["encoding"])) as dataset:
+        csv_reader = list(csv.reader(dataset, delimiter=(dataset_actual["separador"])))
+    #devuelvo las columnas
+     return csv_reader[0]
+    except FileNotFoundError:
+        print(f"Error: Archivo {dataset_actual["PATH"]} no encontrado")
+    except Exception as e:
+        print(f"Error: {e}")
+
+# Ejercicio 2.C
+def return_index_position(header: list):
+    """
+    Recibe la lista del header(encabezado) que retorna la función
+    "getColumnas" y devuelve un diccionario con el índice de
+    las columnas.
+    """
+    indices = {} # Diccionario para guardar los resultados.
+    for indice, columna in enumerate(header):
+        indices[columna] = indice
+
+    return indices
+
+# Ejercicio 2.D
+def return_total_records(dataset_actual):
+    """
+    Recibe el dataset seleccionado y devuelve
+    la cantidad de registros que hay en el
+    dataset.
+    """
+    with open(dataset_actual["PATH"], "r", encoding=(dataset_actual["encoding"])) as dataset:
+        csv_reader = csv.reader(dataset, delimiter=(dataset_actual["separador"]))
+
+        next(csv_reader) # Me salto el encabezado
+        
+        return sum(1 for fila in csv_reader)
+
+# Ejercicio 7.A
+def obtener_fecha_y_hora_actual():
+    """
+    Función que obtiene la fecha y hora actual en el formato "YYYY-MM-DD HH:MM:SS".
+    Retorna una cadena con la fecha y hora formateada.
+    """
+    # Obtener la fecha y hora actual
+    fecha_hora_actual = datetime.now()
+    # Formatear la fecha y hora en el formato deseado
+    fecha_hora_formateada = fecha_hora_actual.strftime("%Y-%m-%d %H:%M:%S")
+    return fecha_hora_formateada
+
+# Ejercicio 5.
+def existen_las_columnas(columnas, header):
+    """
+    Retorna un diccionario con las columnas encontradas y un lista con las que no encontro
+    """
+    #Pone en minuscula a los nombres de los registros del dataset y elimina espacios
+    mapa_header = {col.lower().strip(): col for col in header}                                      
+
+    traductor = {}
+    columnas_invalidas = []
+
+    for col in columnas:
+        col_limpia = col.lower().strip()
+        #Si el nombre del registro ingresado esta en el dataset se agrega al traductor
+        if col_limpia in mapa_header:                                                               
+            traductor[col] = mapa_header[col_limpia]  #Clave = nombre del registro ingresado, Valor = nombre normalizado
+        #Sino se agrega a una lista con los nombre de registros no encontrados
+        else:
+            columnas_invalidas.append(col)  
+
+    return traductor, columnas_invalidas
+
+
+
+# Ejercicio 4.B
+
+def generar_registro_vacio(columnas):
+    """
+    Recibe la lista de columnas del dataset y
+    genera un registro vacío con valores
+    inicializados. 
+    """
+    registro = {c: "" for c in columnas if c.lower() not in ('id', 'occurrenceid')}
+    
+    return registro
+
+
+
+# Ejercicio 4.D
+def preparar_registro(estructura_A, nombre_dataset, ultimo_id):
+    # Acceder al subdiccionario del dataset elegido
+    registro_dict = estructura_A[nombre_dataset]
+
+    nuevo_id = ultimo_id + 1
+
+    # Copiar y agregar ID
+    registro_completo = registro_dict.copy()
+    registro_completo["ID"] = nuevo_id
+
+    # obtengo las columnas de los datos de la estructura A, y las cargo junto a sus datos en una lista para agregar al csv
+    fila_csv = [] #lista donde cargare los datos a agregar en el dataset
+    columnas = list(registro_completo.keys())
+    for col in columnas:
+        fila_csv.append(registro_completo[col])
+
+    return fila_csv
+
+# Ejercicio 7.B
+def registrar_en_log(dataset_actual, operacion, cantidad, error = 0):
+    """
+    Función que registra en un archivo de log las operaciones realizadas sobre los datasets.
+    Recibe el dataset actual, la operación realizada, la cantidad de registros afectados y un indicador
+    """
+    # Defino el formato
+    fecha = obtener_fecha_y_hora_actual()
+    if error == 0:
+     linea = f"{fecha} | {dataset_actual['nombre']} | {operacion} | {cantidad} registros\n"
+    else:
+       linea = f"{fecha} | {dataset_actual['nombre']} | {operacion} | 0 registros\n | ERROR"
+    try:
+        with open(Path('..')/"logs"/"operations.log", "a", encoding=dataset_actual["encoding"]) as f:
+            f.write(linea)
+    except FileNotFoundError:
+        print("No se encontró la carpeta 'logs'.")

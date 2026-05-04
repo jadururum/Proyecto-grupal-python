@@ -1,4 +1,6 @@
 import csv
+from utilidades import return_index_position
+
 # Este modulo imprime las diez primeras filas del dataset
 # Ejercicio 2. A
 def printDiez(dataset_actual):
@@ -21,6 +23,7 @@ def printDiez(dataset_actual):
     except Exception as e:
         print(f"Error: {e}")
 #Este modulo imprime todas las columnas del dataset
+
 # Ejercicio 2. B
 def getColumnas(dataset_actual):
     """
@@ -37,18 +40,6 @@ def getColumnas(dataset_actual):
     except Exception as e:
         print(f"Error: {e}")
 
-# Ejercicio 2.C
-def return_index_position(header: list):
-    """
-    Recibe la lista del header(encabezado) que retorna la función
-    "getColumnas" y devuelve un diccionario con el índice de
-    las columnas.
-    """
-    indices = {} # Diccionario para guardar los resultados.
-    for indice, columna in enumerate(header):
-        indices[columna] = indice
-
-    return indices
 
 # Ejercicio 2.D
 def return_total_records(dataset_actual):
@@ -85,7 +76,7 @@ def columnas_valores_nul(dataset_actual):
         return  list(columnas)  #transformo ese conjunto en una lista (me parecia mejor retornar una lista) 
     
 
-# Ejercicio 2 F
+# Ejercicio 2.F
 def procentaje_columnas(dataset_actual) :
     """
         funcion porcentaje_columnas toma los datos de un dataset y retorna un diccionario con el porcentaje de campos vacios que tiene cada columna del dataset
@@ -239,7 +230,7 @@ def analizar_columna(dataset_actual, nombre_columna, tipo):
         if tipo == "text":
             return {"texto min": minimo, "texto max": maximo}
         
-#2J:
+# Ejercicio 2.J
 
 def columnas_completamente_nulas(dataset_actual):
     """

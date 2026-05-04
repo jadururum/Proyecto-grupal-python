@@ -1,9 +1,76 @@
-import csv 
+import csv
 from pathlib import Path
+from validaciones_individuales import validacion_de_cambios, validar_registro
+from utilidades import registrar_en_log, getColumnas, generar_registro_vacio, existen_las_columnas
 import operator
-from ej7 import registrar_en_log #funcion del ejercicio 7B
-from ej5 import validacion_de_cambios #funcion del ejercicio 5B
-#A
+
+# MODIFICACION DE DATOS
+
+# Ejercicio 5.B
+#Esta funcion recibe todo lo necesario para poder actualizar un campo de un registro del dataset actual
+#y claramente lo actualiza, por ahora no hace todas las verificaciones necesarias
+def actualizar_un_campo (dataset_actual, id_a_buscar, valor_id, columna_a_buscar, valor_nuevo):
+    try:
+      #abro el dataset como lectura, y el nuevo como escritura
+      with open(dataset_actual["PATH"], "r",encoding=dataset_actual["encoding"]) as entrada:
+        with open(dataset_actual["PATH_SALIDA"], "w", encoding=dataset_actual["encoding"]) as salida:
+            reader = csv.DictReader(entrada, delimiter=dataset_actual["separador"])
+            writer = csv.DictWriter(salida, fieldnames=reader.fieldnames, delimiter=dataset_actual["separador"])
+            # por cada fila leo y veo si es el registro que necesito
+            writer.writeheader()
+            for fila in reader:
+                if fila[id_a_buscar] == (valor_id):
+                    #Se actualiza si el campos es valido y registra la actulizacion
+                    es_valido, msj = validacion_de_cambios(dataset_actual, fila, {columna_a_buscar : valor_nuevo})
+                    if es_valido:
+                        fila.update({columna_a_buscar : valor_nuevo})
+                        registrar_en_log(dataset_actual["nombre"], "UPDATE", 1)
+
+                    print(msj)  #Imprime si se pudo hacer la actualizacion o no.
+
+                #de cualquier modo escribo en el archivo nuevo
+                writer.writerow(fila)
+    except FileNotFoundError:
+       print(f"No se encontro el archivo {dataset_actual["PATH"]}")
+    except Exception as e:
+     print(f"Error: {e}")
+
+
+#Ejercicio 5C
+#IDEM 5B, pero actualiza varios campos del mismo registro en vez de solo uno
+#Los recibe como un diccionario, por eso trabaja con el dataset como diccionario
+def actualizar_multiples_campos(dataset_actual, id_a_buscar, valor_id, campos_a_actualizar):
+     try:
+        #abro ambos archivos, el dataset original y el que voy a terminar procesando
+        with open(dataset_actual["PATH"], "r", encoding=dataset_actual["encoding"]) as entrada:
+            with open(dataset_actual["PATH_SALIDA"], "w", encoding=dataset_actual["encoding"], newline="") as salida:
+
+                reader = csv.DictReader(entrada, delimiter=dataset_actual["separador"])
+                writer = csv.DictWriter(salida, fieldnames=reader.fieldnames, delimiter=dataset_actual["separador"])
+                #escribo el header
+                writer.writeheader()
+                #recorro las filas del dataset original, si encuentro el id que busco
+                for fila in reader:
+                    if fila[id_a_buscar] == valor_id:
+                        #Se actualiza si todos sus campos son validos y registra la actulizacion
+                        es_valido, msj = validacion_de_cambios(dataset_actual, fila, campos_a_actualizar)
+                        if es_valido:
+                            fila.update(campos_a_actualizar)
+                            registrar_en_log(dataset_actual["nombre"], "UPDATE", len(list(campos_a_actualizar.keys())))
+
+                        print(msj)  #Imprime si se pudo hacer la actualizacion o no.
+
+                    #y de cualquier manera escribo esa fila en el archivo nuevo
+                    writer.writerow(fila)
+     except FileNotFoundError:
+       print(f"Error: El archivo {dataset_actual["PATH"]} no existe")
+
+     except Exception as e:
+        print(f"Error: {e}")
+
+# ELIMINACION DE DATOS
+
+# Ejercicio 6.A
 def eliminar_registro_por_id(dataset_actual, id):
     """
     Crea el dataset en la carpeta 'processed_datasets' en caso de no existir,
@@ -42,7 +109,7 @@ def eliminar_registro_por_id(dataset_actual, id):
     
     return encontrado
 
-#B
+# Ejercicio 6.B
 def eliminar_registros_por_valores(dataset_actual, columna_objetivo, valores_a_eliminar):
     """
     Crea un nuevo dataset en 'processed_datasets' copiando los datos del original,
@@ -85,9 +152,9 @@ def eliminar_registros_por_valores(dataset_actual, columna_objetivo, valores_a_e
         registrar_en_log(dataset_actual, "DELETE", 0, error=1)
 
 
-#Ejercicio 6C
-#para este ejercicio uso la libreria operator, para que el codigo no quede tan feo
-#la otra opcion es usar if y varios elif, pero a mi parecer no queda bien
+#Ejercicio 6.C
+# Para este ejercicio uso la libreria operator, para que el codigo no quede tan feo
+# La otra opcion es usar if y varios elif, pero a mi parecer no queda bien
 def eliminar_registros(dataset_actual, columna, condicion, valor):
     """
     Esta función elimina todos los registros basado en una condición, de un dataset.
@@ -153,7 +220,7 @@ def eliminar_registros(dataset_actual, columna, condicion, valor):
         print(f"Error: {e}")
         registrar_en_log(dataset_actual, "DELETE", 0, error=1)
         
-# Ejercicio 6E
+# Ejercicio 6.E y 6.F
 def sanitizar_dataset(dataset_actual):
     informe = {"cant eliminados": 0,
                "porcentaje": 0.0,
@@ -194,3 +261,79 @@ def sanitizar_dataset(dataset_actual):
     registrar_en_log(dataset_actual, "DELETE", informe["cant eliminados"])
 
     return informe
+
+# INSERCION DE DATOS
+
+# Ejercicio 4.F y 4.G
+def insertar_registro(dataset_actual):
+    """ Pide un registro al usuario, lo valida y lo inserta en el dataset /processed_datasets. """
+    
+    
+    columnas = getColumnas(dataset_actual) #del ejer2 me devuelve la lista de las columnas del dataset actual 
+    registro = generar_registro_vacio(columnas) 
+    
+    # se pide al usuario que ingrese los datos para cada columna del registro vacío
+    
+    for columna in registro: 
+        valor = input(f"Ingrese el valor para '{columna}' (Enter para omitir): ")
+        registro[columna] = valor
+    # 4 validar el registro usando la función del ejercicio C
+    
+    if not validar_registro(registro, dataset_actual):
+        print("El registro ingresado no es válido. No se insertará en el dataset.")
+        return
+    
+    # si el registro es válido, agregarlo al dataset usando la función del ejercicio D
+    try:
+     with open(dataset_actual["PATH"], "r",encoding=dataset_actual["encoding"]) as entrada:
+         with open(dataset_actual["PATH_SALIDA"], "w", encoding=dataset_actual["encoding"]) as salida:
+             
+             reader = csv.reader(entrada, delimiter=dataset_actual["separador"])
+             writer = csv.writer(salida, delimiter=dataset_actual["separador"])
+             
+             # por cada fila leo 
+             for fila in reader:
+                 writer.writerow(fila) #escribo la fila leida en el nuevo csv
+                 
+             # termino de escribir y escribo el nuevo registro al final
+             writer.writerow(list(registro.values()))
+             registrar_en_log(dataset_actual, "INSERT", 1)
+    except FileNotFoundError:
+        print(f"Error: no se encontro el archivo {dataset_actual["PATH"]}")
+        registrar_en_log(dataset_actual, "INSERT", 1, 1)
+    except Exception as e:
+        print(f"Error: {e}")
+        registrar_en_log(dataset_actual, "INSERT", 1, 1) 
+
+
+# BUSQUEDA DE DATOS
+
+# Ejercicio 5.A
+def busqueda_multicriterio(dataset_actual, filtros):
+    """
+    Busca en el dataset columnas con datos espesificos y los retorna en una lista
+    """
+    lista = []
+
+    with open(dataset_actual["PATH"], "r",  encoding=dataset_actual["encoding"]) as dataset:
+        csv_reader = csv.DictReader(dataset, delimiter=dataset_actual["separador"])
+
+        traductor, errores = existen_las_columnas(list(filtros.keys()), csv_reader.fieldnames)  #Se le pasa una lista con los nombres de los registros ingresados y del dataset
+
+        #Se muestra que columnas (ingresadas por el usuario) no se encontraron y retorna una lista vacia.
+        if errores:                                                                                 
+            print(f"Error: Las siguientes columnas no existen en el dataset {errores}")             
+            return []
+        
+        for fila in csv_reader:                 
+            coincide_todo = True
+            for col, val in filtros.items():
+                col_buscado = traductor[col]
+                #Si un valor no coincide con el buscado, se detiene y sigue con la otra fila
+                if fila[col_buscado] != str(val):                                                  
+                    coincide_todo = False
+                    break
+            if coincide_todo:                                                                   
+                lista.append(fila)
+
+    return lista
