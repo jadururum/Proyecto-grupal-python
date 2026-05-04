@@ -29,7 +29,8 @@ def actualizar_un_campo (dataset_actual, id_a_buscar, valor_id, columna_a_buscar
                     if es_valido:
                         fila.update({columna_a_buscar : valor_nuevo})
                         registrar_en_log(dataset_actual["nombre"], "UPDATE", 1)
-
+                    else:
+                        registrar_en_log(dataset_actual["nombre"], "UPDATE", 1, 1)
                     print(msj)  #Imprime si se pudo hacer la actualizacion o no.
 
                 #de cualquier modo escribo en el archivo nuevo
@@ -65,7 +66,8 @@ def actualizar_multiples_campos(dataset_actual, id_a_buscar, valor_id, campos_a_
                         if es_valido:
                             fila.update(campos_a_actualizar)
                             registrar_en_log(dataset_actual["nombre"], "UPDATE", len(list(campos_a_actualizar.keys())))
-
+                        else:
+                            registrar_en_log(dataset_actual["nombre"], "UPDATE", 1, 1)
                         print(msj)  #Imprime si se pudo hacer la actualizacion o no.
 
                     #y de cualquier manera escribo esa fila en el archivo nuevo
