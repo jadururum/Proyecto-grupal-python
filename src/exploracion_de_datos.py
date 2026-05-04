@@ -1,5 +1,5 @@
 import csv
-from utilidades import return_index_position
+from src.utilidades import return_index_position
 
 # Este modulo imprime las diez primeras filas del dataset
 # Ejercicio 2. A

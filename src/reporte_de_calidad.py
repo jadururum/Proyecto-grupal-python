@@ -1,8 +1,8 @@
 import csv
 from datetime import datetime
-from validaciones_individuales import validar_fecha, validar_incertidumbre_metros, validad_latitud, validad_longitud, posee_lat_lon, validar_rango_geo, coordenadas_en_rango
+from src.validaciones_individuales import validar_fecha, validar_incertidumbre_metros, validad_latitud, validad_longitud, posee_lat_lon, validar_rango_geo, coordenadas_en_rango
 from constantes import CODIGOS_PAISES
-from utilidades import return_index_position, return_total_records
+from src.utilidades import return_index_position, return_total_records
 
 # Ejercicio 3.A
 #Procesar

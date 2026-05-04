@@ -1,14 +1,14 @@
 import csv
 from pathlib import Path
-from validaciones_individuales import validacion_de_cambios, validar_registro
-from utilidades import registrar_en_log, getColumnas, generar_registro_vacio, existen_las_columnas
+from src.validaciones_individuales import validacion_de_cambios, validar_registro
+from src.utilidades import registrar_en_log, getColumnas, generar_registro_vacio, existen_las_columnas
 import operator
 
 # MODIFICACION DE DATOS
 
 # Ejercicio 5.B
 #Esta funcion recibe todo lo necesario para poder actualizar un campo de un registro del dataset actual
-#y claramente lo actualiza, por ahora no hace todas las verificaciones necesarias
+#y claramente lo actualiza
 def actualizar_un_campo (dataset_actual, id_a_buscar, valor_id, columna_a_buscar, valor_nuevo):
     """
     Esta función actualiza un campo de un mismo registro, recibe el dataset a modificar, el id del registro a modificar,
