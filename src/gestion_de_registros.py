@@ -10,6 +10,10 @@ import operator
 #Esta funcion recibe todo lo necesario para poder actualizar un campo de un registro del dataset actual
 #y claramente lo actualiza, por ahora no hace todas las verificaciones necesarias
 def actualizar_un_campo (dataset_actual, id_a_buscar, valor_id, columna_a_buscar, valor_nuevo):
+    """
+    Esta función actualiza un campo de un mismo registro, recibe el dataset a modificar, el id del registro a modificar,
+      el nombre de la columna a modificar, y el nuevo valor para esa columna.
+    """
     try:
       #abro el dataset como lectura, y el nuevo como escritura
       with open(dataset_actual["PATH"], "r",encoding=dataset_actual["encoding"]) as entrada:
@@ -40,6 +44,10 @@ def actualizar_un_campo (dataset_actual, id_a_buscar, valor_id, columna_a_buscar
 #IDEM 5B, pero actualiza varios campos del mismo registro en vez de solo uno
 #Los recibe como un diccionario, por eso trabaja con el dataset como diccionario
 def actualizar_multiples_campos(dataset_actual, id_a_buscar, valor_id, campos_a_actualizar):
+     """
+     Esta función actualiza varios campos de un mismo registro, recibe el dataset a modificar, el id del registro a modificar, 
+     y un diccionario con los campos a actualizar y sus nuevos valores.
+     """
      try:
         #abro ambos archivos, el dataset original y el que voy a terminar procesando
         with open(dataset_actual["PATH"], "r", encoding=dataset_actual["encoding"]) as entrada:
@@ -222,6 +230,10 @@ def eliminar_registros(dataset_actual, columna, condicion, valor):
         
 # Ejercicio 6.E y 6.F
 def sanitizar_dataset(dataset_actual):
+    """
+    Esta función elimina los registros duplicados y los registros con datos inválidos de un dataset.
+    Recibe el dataset a analizar, y guarda el dataset modificado en un nuevo archivo.
+    """
     informe = {"cant eliminados": 0,
                "porcentaje": 0.0,
                "motivos": []}

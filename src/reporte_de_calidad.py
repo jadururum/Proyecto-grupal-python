@@ -36,6 +36,10 @@ def detectar_errores_geograficos(dataset_actual):
 
 # Ejercicio 3.B 
 def analizar_coordenadas(dataset_actual):
+    """
+    Analiza las coordenadas de un dataset, detectando si son nulas o si están fuera de rango.
+    Retorna un diccionario con el id del registro y el motivo por el cual la coordenada es inválida.
+    """
     registros = {} #diccionario donde almacenare el numero de registro y la coordenada que falta en el mismo
 
     with open(dataset_actual["PATH"], "r", encoding=(dataset_actual["encoding"])) as dataset:
@@ -102,6 +106,10 @@ def detector_fechas_invalidas(dataset_actual):
 
 # Ejercicio 3.D
 def detectar_registros_con_id_repetidos(dataset_actual):
+    """
+    Detecta registros con IDs repetidos en un dataset.
+    Retorna un conjunto con los IDs que se repiten en el dataset.
+    """
     ids_vistos = set() #conjunto para almacenar los ids unicos
     ids_repetidos = set() #conjunto para almacenar los ids repetidos
     #contador_repetidos = 0 #contador de ids repetidos
@@ -130,6 +138,10 @@ def detectar_registros_con_id_repetidos(dataset_actual):
 
 # Ejercicio 3.E
 def country_codes_invalidos (dataset_actual):
+    """
+    Detecta registros con country codes inválidos en un dataset.
+    Retorna una lista con los IDs de los registros que tienen country codes inválidos.
+    """
     lista_invalidos = []
     #solo sigo con la funcion si el dataset que abri es iNaturalist, el unico que tiene el campo countryCode
     if dataset_actual["nombre"] == "iNaturalist":
@@ -180,6 +192,11 @@ def analizar_calidad_incertidumbre(dataset_actual):
 
 # Ejercicio 3.G
 def generar_resumen_calidad(dataset_actual):
+    """
+    Genera un resumen de calidad de datos para un dataset, incluyendo el total de registros, cantidad de coordenadas inválidas, 
+    fechas inválidas, IDs repetidos y registros con información taxonómica incompleta.
+    Retorna un diccionario con el resumen de calidad y un reporte formateado.
+    """
     COLUMNAS_TAXONOMICAS = ["kingdom", "phylum", "class", "order", "family", "genus", "species"]
     resumen = {}
     resumen["total_registros"] = return_total_records(dataset_actual) #Función del ej2 
@@ -227,6 +244,10 @@ def generar_resumen_calidad(dataset_actual):
 
 # Ejercicio 3.H 
 def validar_coordenadas(dataset_actual):
+    """
+    Valida las coordenadas de un dataset, verificando que no estén vacías y que estén dentro de los rangos geográficos válidos.
+    Retorna un diccionario con el id del registro y el motivo por el cual la coordenada es inválida.
+    """
     registros = {} #aca guardo el numero de registro y si son validas su latitud y longitud
 
     with open(dataset_actual["PATH"], "r", encoding=(dataset_actual["encoding"])) as dataset:

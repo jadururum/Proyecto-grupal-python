@@ -57,7 +57,7 @@ def obtener_fecha_y_hora_actual():
     fecha_hora_formateada = fecha_hora_actual.strftime("%Y-%m-%d %H:%M:%S")
     return fecha_hora_formateada
 
-# Ejercicio 5.
+# Ejercicio 5.A
 def existen_las_columnas(columnas, header):
     """
     Retorna un diccionario con las columnas encontradas y un lista con las que no encontro
@@ -97,6 +97,11 @@ def generar_registro_vacio(columnas):
 
 # Ejercicio 4.D
 def preparar_registro(estructura_A, nombre_dataset, ultimo_id):
+    """
+    Esta función prepara un nuevo registro para ser agregado a un dataset, tomando la información de la estructura A y asignándole un nuevo ID.
+    Recibe la estructura A, el nombre del dataset al que se va a agregar el registro
+    y el último ID utilizado en ese dataset. Retorna una lista con los datos del nuevo registro listos para ser escritos en el archivo CSV.
+    """
     # Acceder al subdiccionario del dataset elegido
     registro_dict = estructura_A[nombre_dataset]
 
