@@ -63,7 +63,7 @@ def analizar_coordenadas(dataset_actual):
             
     return registros
 
-# Ejercicio C
+# Ejercicio 3.C
 def detector_fechas_invalidas(dataset_actual):
     """
     Detecta si un string es una fecha con formato inválido, no real
