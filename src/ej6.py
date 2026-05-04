@@ -2,7 +2,7 @@ import csv
 from pathlib import Path
 import operator
 from ej7 import registrar_en_log #funcion del ejercicio 7B
-
+from ej5 import validacion_de_cambios #funcion del ejercicio 5B
 #A
 def eliminar_registro_por_id(dataset_actual, id):
     """
