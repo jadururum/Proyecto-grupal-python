@@ -78,16 +78,15 @@ def validar_incertidumbre_metros(valor):
 
 def coordenadas_en_rango(lat, lon):
     """Valida si las coordenadas estan dentro de los limites
-        si lo estan retornara true, sino false,
-        ademas devuelve un texto indicando el estado, el cual lo usare en la funcion
+        si lo estan retornara  un texto indicando el estado, el cual lo usare en la funcion
         3H para cargarlo en el diccionario"""
 
     if not (LAT_MIN <= lat <= LAT_MAX):
-        return False, "Latitud fuera de rango"
+        return  "Latitud fuera de rango"
     elif not (LON_MIN <= lon <= LON_MAX):
-        return False, "Longitud fuera de rango"
+        return  "Longitud fuera de rango"
     else:
-        return True, "Latitud y Longitud entre los rangos adecuados"
+        return "Latitud y Longitud entre los rangos adecuados"
 
 
 def validad_latitud(valor_latitud):

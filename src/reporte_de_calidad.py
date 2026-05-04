@@ -271,7 +271,7 @@ def validar_coordenadas(dataset_actual):
                 lat = float(latitud)
                 lon = float(longitud)
 
-                mensaje = coordenadas_en_rango(lat,lon)[1]
+                mensaje = coordenadas_en_rango(lat,lon)
                 registros [id] = mensaje
             
 
