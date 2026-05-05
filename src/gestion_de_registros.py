@@ -96,9 +96,11 @@ def eliminar_registro_por_id(dataset_actual, id):
                 writer = csv.DictWriter(nuevo, fieldnames=reader.fieldnames, delimiter=dataset_actual["separador"])
                 # Escribo el encabezado en el nuevo dataset
                 writer.writeheader()
+                #Detecto el nombre de la columna con ID
+                columna_id = "id" if "id" in reader.fieldnames else "gbifID"
                 # Recorro las filas
                 for fila in reader:
-                    if fila["id"] == str(id):
+                    if fila[columna_id] == str(id):
                         encontrado = True
                         continue  # Si encuentro el id, no escribo el registro
                     writer.writerow(fila)
