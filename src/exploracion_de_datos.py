@@ -24,37 +24,6 @@ def printDiez(dataset_actual):
         print(f"Error: {e}")
 #Este modulo imprime todas las columnas del dataset
 
-# Ejercicio 2. B
-def getColumnas(dataset_actual):
-    """
-    Funcion getColumnas recibe la informacion de un dataset y retorna una lista con todas las columnas del dataset, los encabezados
-    """
-    #Abro el dataset con los datos que me paso el programa principal
-    try:
-     with open(dataset_actual["PATH"], "r", encoding=(dataset_actual["encoding"])) as dataset:
-        csv_reader = list(csv.reader(dataset, delimiter=(dataset_actual["separador"])))
-    #devuelvo las columnas
-     return csv_reader[0]
-    except FileNotFoundError:
-        print(f"Error: Archivo {dataset_actual["PATH"]} no encontrado")
-    except Exception as e:
-        print(f"Error: {e}")
-
-
-# Ejercicio 2.D
-def return_total_records(dataset_actual):
-    """
-    Recibe el dataset seleccionado y devuelve
-    la cantidad de registros que hay en el
-    dataset.
-    """
-    with open(dataset_actual["PATH"], "r", encoding=(dataset_actual["encoding"])) as dataset:
-        csv_reader = csv.reader(dataset, delimiter=(dataset_actual["separador"]))
-
-        next(csv_reader) # Me salto el encabezado
-        
-        return sum(1 for fila in csv_reader)
-
 # Ejercicio 2.E
 def columnas_valores_nul(dataset_actual):
     """
