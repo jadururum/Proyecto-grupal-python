@@ -175,7 +175,7 @@ def validar_registro(registro,dataset_actual):
 
     codigo=registro.get("countryCode")
     if codigo is not None:
-        codigo_valido=validar_country_code_registro(codigo)
+        codigo_valido, txt=validar_country_code_registro(codigo)
         if not codigo_valido:
             return False
     
