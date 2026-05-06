@@ -215,6 +215,7 @@ def columnas_completamente_nulas(dataset_actual):
             #si la columna esta vacia, la agrego a la lista
             columnas_nulas.append(columna)
     
-    return "No tiene columnas vacias" if len(columnas_nulas) == 0 else columnas_nulas
+    #arregla que devuelva una lista vacia, imprimiendo un mensaje mas claro
+    return [] if len(columnas_nulas) == 0 else columnas_nulas
     
     
