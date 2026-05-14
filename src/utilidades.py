@@ -3,6 +3,7 @@ from datetime import datetime
 from pathlib import Path
 from constantes import DATASETS_INFO
 import pandas as pd
+import streamlit as st
 
 # Ejercicio 2. B
 def getColumnas(dataset_actual):
@@ -151,3 +152,26 @@ def cargar_dataset(dataset_actual):
         encoding = info["encoding"]
     )
     return df
+
+def configurar_sidebar():
+    """
+    Muestra el selector de dataset en el sidebar
+    y lo guarda en session_state.
+    """
+    #   Inicializo el session_state si no existe
+    if "dataset_elegido" not in st.session_state:
+        st.session_state["dataset_elegido"] = list(DATASETS_INFO.keys())[0]
+    
+    #selector en el side bar
+    dataset_elegido = st.sidebar.selectbox(
+        "Elegí un dataset",
+        options = list(DATASETS_INFO.keys()),
+        index=list(DATASETS_INFO.keys()).index(st.session_state["dataset_elegido"])
+    )
+
+    #   Cargar y guardar en session_state
+    if dataset_elegido not in st.session_state or st.session_state["dataset_elegido"] != dataset_elegido:
+        st.session_state["df"] = cargar_dataset(dataset_elegido)
+        st.session_state["dataset_elegido"] = dataset_elegido
+    elif "df" not in st.session_state:
+        st.session_state["df"] = cargar_dataset(dataset_elegido)

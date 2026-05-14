@@ -1,18 +1,8 @@
 import streamlit as st
-from constantes import DATASETS_INFO
-from src.utilidades import cargar_dataset
+from src.utilidades import configurar_sidebar
 
-#selector en el side bar
-dataset_elegido = st.sidebar.selectbox(
-    "Elegí un dataset",
-    options = list(DATASETS_INFO.keys())
-)
 
-#   Cargar y guardar en session_state
-if "dataset_actual" not in st.session_state or st.session_state["dataset_actual"] != dataset_elegido:
-    st.session_state["df"] = cargar_dataset(dataset_elegido)
-    st.session_state["dataset_actual"] = dataset_elegido
-
+configurar_sidebar()
 
 #Esta es la pagina de Inicio
 st.header('Proyecto Análisis de Datasets')

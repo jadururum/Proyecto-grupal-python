@@ -1,6 +1,10 @@
 import streamlit as st
 import csv
 from pathlib import Path
+from src.utilidades import configurar_sidebar
+
+configurar_sidebar()
+
 #Esta es la pagina de Estado
 st.header('Estado del Sistema')
 st.subheader("")
