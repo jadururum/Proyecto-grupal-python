@@ -1,12 +1,13 @@
 from pathlib import Path
 
+BASE = Path(__file__).parent 
 
 # Constantes
 
 DATASETS_INFO = {
     1 : {
         "nombre" : "xenocanto",
-        "PATH" : Path('..') / "raw_datasets" / "xenocanto" / "Occurrence.txt",
+        "PATH" : BASE / "raw_datasets" / "xenocanto" / "Occurrence.txt",
         "PATH_SALIDA": Path('..') / "processed_datasets" / "xenocanto" / "occurrence.txt",
         "encoding" : "UTF-8",
         "separador" : ",",
@@ -16,7 +17,7 @@ DATASETS_INFO = {
     },
     2 : {
         "nombre" : "iNaturalist",
-        "PATH" : Path('..')/"raw_datasets" /"inaturalist"/"observations.csv",
+        "PATH" : BASE/"raw_datasets" /"inaturalist"/"observations.csv",
         "PATH_SALIDA": Path('..') / "processed_datasets" / "iNaturalist" / "observations.csv",
         "encoding" : "UTF-8",
         "separador" : ",",
@@ -26,7 +27,7 @@ DATASETS_INFO = {
     },
     3 : {
         "nombre" : "IADIZA",
-        "PATH" : Path('..')/"raw_datasets" /"iadiza"/"occurrence.txt",
+        "PATH" : BASE/"raw_datasets" /"iadiza"/"occurrence.txt",
         "PATH_SALIDA": Path('..') / "processed_datasets" / "IADIZA" / "occurrence.txt",
         "encoding" : "UTF-8",
         "separador" : "\t",
