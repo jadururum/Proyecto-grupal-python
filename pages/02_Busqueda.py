@@ -1,7 +1,9 @@
 import streamlit as st
-from src.utilidades import configurar_sidebar
+from src.utilidades import configurar_sidebar, indicador_sidebar
 
 configurar_sidebar()
+
+indicador_sidebar()
 
 #Esta es la pagina de Busqueda (SIN IMPLEMENTAR)
 st.header('Busqueda')
