@@ -147,7 +147,7 @@ def cargar_dataset(dataset_actual):
     info = DATASETS_INFO[dataset_actual]
     df = pd.read_csv(
         info["PATH"],
-        separador = info["separador"],
+        sep = info["separador"],
         encoding = info["encoding"]
     )
     return df
