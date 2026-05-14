@@ -1,6 +1,7 @@
 import csv
 from datetime import datetime
 from pathlib import Path
+from constantes import DATASETS_INFO
 import pandas as pd
 
 # Ejercicio 2. B
@@ -137,3 +138,16 @@ def registrar_en_log(dataset_actual, operacion, cantidad, error = 0):
             f.write(linea)
     except FileNotFoundError:
         print("No se encontró la carpeta 'logs'.")
+        
+def cargar_dataset(dataset_actual):
+    """
+    Recibe el nombre del dataset y lo carga como DataFrame de pandas
+    """
+    
+    info = DATASETS_INFO[dataset_actual]
+    df = pd.read_csv(
+        info["PATH"],
+        separador = info["separador"],
+        encoding = info["encoding"]
+    )
+    return df
