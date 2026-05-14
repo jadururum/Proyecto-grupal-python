@@ -1,6 +1,7 @@
 import csv
 from datetime import datetime
 from pathlib import Path
+import pandas as pd
 
 # Ejercicio 2. B
 def getColumnas(dataset_actual):
