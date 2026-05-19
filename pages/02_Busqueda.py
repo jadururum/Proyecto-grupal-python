@@ -1,12 +1,42 @@
 import streamlit as st
 import pandas as pd
-from src.utilidades import configurar_sidebar, indicador_sidebar
+import csv 
+from constantes import DATASETS_INFO
+from src.utilidades import configurar_sidebar, indicador_sidebar, busqueda_por_texto_libre
 
 configurar_sidebar()
 
 indicador_sidebar()
 
 #Esta es la pagina de Busqueda 
+
+st.header("Búsqueda 🔍")
+
+clave_dataset = st.session_state.get("dataset_elegido")
+
+if clave_dataset:
+    dataset_seleccionado = DATASETS_INFO[clave_dataset]
+
+    with open(dataset_seleccionado["PATH"], "r", encoding=dataset_seleccionado["encoding"]) as dataset:
+          lector = csv.reader(dataset, delimiter=dataset_seleccionado["separador"])
+          columnas = next(lector)
+
+    columna_elegida = st.selectbox("Selecciona la columna donde buscar:", columnas)
+    texto_ingresado = st.text_input("Ingresa el valor a buscar: ")
+
+    if st.button("Buscar coincidencias"):
+        if texto_ingresado:
+            resultados = busqueda_por_texto_libre(dataset_seleccionado, columna_elegida, texto_ingresado) #Llamo a la función creada para el ejercicio
+            
+            if resultados:
+                st.success(f"Se encontraron {len(resultados)} coincidencias.")
+                st.dataframe(resultados) # Muestra la tabla de resultados.
+            else:
+                st.info("No se encontraron registros que coincidan con tu búsqueda.")
+        else:
+            st.error("Por favor, ingresa un texto antes de buscar.")
+else:
+    st.warning(" Por favor, selecciona un dataset en el menú lateral.")
 
 
 #Ejercicio 2C
