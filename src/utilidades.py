@@ -195,3 +195,24 @@ def indicador_sidebar():
         st.sidebar.write(f"**Nombre del dataset:** {nombre}")
         st.sidebar.write(f"**Cantidad de registros:** {cantidad_registros}")
         st.sidebar.write(f"**Fecha y hora de selección:** {fecha_hora}")
+
+# Parte 2- Ejercicio 2.A
+def busqueda_por_texto_libre(dataset, columna, texto):
+    """
+    Busca coincidencias de un texto dentro de una columna específica del dataset.
+    Returna una lista con los registros que coincidan.
+    """
+    resultados = [] # Declaro una lista vacía.
+
+    busqueda_lower = texto.lower().strip() # Transformamos todo a minúscula para que cumpla con ser case-insensitive.
+
+    with open(dataset["PATH"], "r", encoding=dataset["encoding"]) as dataset:
+        lector = csv.DictReader(dataset)
+
+        for fila in lector:
+            valor_columna = str(fila.get(columna,"")).lower()
+
+            if busqueda_lower in valor_columna:
+                resultados.append(fila)
+ 
+    return resultados
