@@ -28,17 +28,19 @@ def actualizar_un_campo (dataset_actual, id_a_buscar, valor_id, columna_a_buscar
                     es_valido, msj = validacion_de_cambios(dataset_actual, fila, {columna_a_buscar : valor_nuevo})
                     if es_valido:
                         fila.update({columna_a_buscar : valor_nuevo})
-                        registrar_en_log(dataset_actual["nombre"], "UPDATE", 1)
+                        registrar_en_log(dataset_actual, "UPDATE", 1)
                     else:
-                        registrar_en_log(dataset_actual["nombre"], "UPDATE", 1, 1)
+                        registrar_en_log(dataset_actual, "UPDATE", 1, 1)
                     print(msj)  #Imprime si se pudo hacer la actualizacion o no.
 
                 #de cualquier modo escribo en el archivo nuevo
                 writer.writerow(fila)
     except FileNotFoundError:
        print(f"No se encontro el archivo {dataset_actual["PATH"]}")
+       registrar_en_log(dataset_actual, "UPDATE", 1, 1)
     except Exception as e:
      print(f"Error: {e}")
+     registrar_en_log(dataset_actual, "UPDATE", 1, 1)
 
 
 #Ejercicio 5C
@@ -65,18 +67,20 @@ def actualizar_multiples_campos(dataset_actual, id_a_buscar, valor_id, campos_a_
                         es_valido, msj = validacion_de_cambios(dataset_actual, fila, campos_a_actualizar)
                         if es_valido:
                             fila.update(campos_a_actualizar)
-                            registrar_en_log(dataset_actual["nombre"], "UPDATE", len(list(campos_a_actualizar.keys())))
+                            registrar_en_log(dataset_actual, "UPDATE", len(list(campos_a_actualizar.keys())))
                         else:
-                            registrar_en_log(dataset_actual["nombre"], "UPDATE", 1, 1)
+                            registrar_en_log(dataset_actual, "UPDATE", 1, 1)
                         print(msj)  #Imprime si se pudo hacer la actualizacion o no.
 
                     #y de cualquier manera escribo esa fila en el archivo nuevo
                     writer.writerow(fila)
      except FileNotFoundError:
        print(f"Error: El archivo {dataset_actual["PATH"]} no existe")
+       registrar_en_log(dataset_actual, "UPDATE", 1, 1)
 
      except Exception as e:
         print(f"Error: {e}")
+        registrar_en_log(dataset_actual, "UPDATE", 1, 1)
 
 # ELIMINACION DE DATOS
 

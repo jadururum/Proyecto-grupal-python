@@ -200,7 +200,7 @@ def validacion_de_cambios(dataset_actual, fila, cambios):
     for columna, nuevo_valor in cambios.items():
         if columna in ["decimalLatitude", "latitudeDecimal", "decimalLongitude", "longitudeDecimal"]:  #A
             es_valido, error = validar_rango_geo(columna, nuevo_valor)
-        elif columna in dataset_actual["atributos_fecha"]:  #C
+        elif columna in dataset_actual["atributos_fechas"]:  #C
             es_valido, error = validar_fecha(nuevo_valor, dataset_actual["formato_fecha"])        
         elif columna == "coordinateUncertaintyInMeters":  #F
             es_valido, error = validar_incertidumbre_metros(nuevo_valor)
