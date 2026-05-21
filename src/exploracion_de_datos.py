@@ -96,6 +96,7 @@ def cant_valores_distintos(columna, diccionario, dataset_actual):
     #abro el dataset y agrego el valor al set, si es que no se encuentra ya. Por lo que solo tengo valores distintos en el mismo
     with open(dataset_actual["PATH"], "r", encoding=dataset_actual["encoding"]) as dataset:
         csv_reader = csv.reader(dataset, delimiter=dataset_actual["separador"])
+        header = next(csv_reader)
         for row in csv_reader:
             valores.add(row[pos])
     #retorno la longitud de mi set, o sea, de los valores distintos que tiene la columna
@@ -118,6 +119,7 @@ def frecuencia_de_valores(columna, diccionario, dataset_actual):
     #abro el dataset y lo recorro
     with open(dataset_actual["PATH"], "r", encoding=dataset_actual["encoding"]) as dataset:
         csv_reader = csv.reader(dataset, delimiter=dataset_actual["separador"])
+        header = next(csv_reader)
         for row in csv_reader:
             #si el valor ya esta en mi diccionario, sumo 1 al contador
             if row[pos] in valores:
