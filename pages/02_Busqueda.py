@@ -40,13 +40,15 @@ else:
 
 
 #Ejercicio 2C
-"""Como este ejercicio trabaja con un dataset resultante de los ejercicios 
-2A y 2B , y estos aun no estan hechos, temporalmente pongo un dataset de ejemplo de implementacion"""
-#cargo dataset de ejemplo (provisional)
+#cargo el dataset
 df_result = pd.read_csv(dataset_seleccionado["PATH"], sep=dataset_seleccionado["separador"])
 
+#lista con los filtros seleccionados
 filtros = {}
+
+# guardo los datos de las columnas por las que se puede filtrar
 nombres_cientificos = sorted(df_result["scientificName"].dropna().unique())
+# uso un caso especial para cada dataset, ya que tienen distintos nombres en sus campos
 if clave_dataset == 2 :
     paises = sorted(df_result["publishingCountry"].dropna().unique())
 else:
@@ -56,6 +58,7 @@ else:
     if clave_dataset == 1:
         paises = sorted(df_result["country"].dropna().unique())
 
+#checkbox para cada filtro
 usar_nombre = st.checkbox("Filtrar por nombre científico")
 if usar_nombre:
     filtros["nombre"] = st.multiselect("Seleccione nombres cientificos",nombres_cientificos)
@@ -77,20 +80,22 @@ if usar_fecha:
     filtros["fecha_inicio"] = st.date_input("Fecha inicio")
     filtros["fecha_fin"] = st.date_input("Fecha fin")
 
+#llamo a la funcion para filtrar el dataset
 df_filtrado = filtrar_dataframe(df_result, filtros)
 
 
 st.header("Búsqueda") #agrego titulo
 st.subheader("Resultados de la búsqueda") #agrego un subtitulo
-st.write(f"Cantidad de registros encontrados: {len(df_filtrado)}") #muestro la cantidad de registros que contiene el dataset 
+st.write(f"Cantidad de registros encontrados: {len(df_filtrado)}") #muestro la cantidad de registros que contiene el dataset filtrado
 
-#cargo en una lista, las columnas de interes, seleccionadas por nosotros
-if clave_dataset == 2 :
-    columnas_relevantes = ["scientificName", "publishingCountry", "eventDate", "recordedBy"] 
+#cargo en una lista, las columnas de interes, seleccionadas por nosotros, tambien con casos por cada dataset
 if clave_dataset == 1:
     columnas_relevantes = ["scientificName", "country", "eventDate", "recordedBy"]
+if clave_dataset == 2 :
+    columnas_relevantes = ["scientificName", "publishingCountry", "eventDate", "recordedBy"] 
 if clave_dataset == 3:
     columnas_relevantes = ["scientificName", "county", "eventDate", "recordedBy"]
+
 df_mostrar = df_filtrado[columnas_relevantes] #guardo en una variable los datos que contienen esas columnas dentro del dataset
 
 st.dataframe(df_mostrar, use_container_width=True) #muestro el dataset con las columnas de interes en la pagina, de forma interactiva

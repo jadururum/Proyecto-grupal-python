@@ -224,26 +224,27 @@ def filtrar_dataframe(df, filtros):
     
     clave_dataset = st.session_state.get("dataset_elegido")
     df_filtrado = df.copy()
-    # eliminar filas vacías
+    # eliminar filas vacias, solo teniendo en cuenta los filtros
     df_filtrado = df_filtrado.dropna(
         subset=[
         "scientificName",
         "recordedBy",
         "eventDate"
     ])
-    # nombre científico
+    # filtrado de nombre cientifico
     if "nombre" in filtros:
         if filtros["nombre"]:
             df_filtrado = df_filtrado[df_filtrado["scientificName"].isin(filtros["nombre"])]
-    # observador
+    # filtrado de observador
     if "observador" in filtros:
         texto = filtros["observador"]
         if texto:
             df_filtrado = df_filtrado[df_filtrado["recordedBy"].str.contains(texto,case=False,na=False)]
 
-    # pais
+    # filtrado de paises
     if "pais" in filtros:
         if filtros["pais"]:
+            #aca uso un caso especial ya que el dataset de inaturalist usa otro nombre para el campo
             if clave_dataset == 2:
                 df_filtrado = df_filtrado[df_filtrado["publishingCountry"].isin(filtros["pais"])]
                 df_filtrado = df_filtrado.dropna(subset=["publishingCountry"])
@@ -251,7 +252,7 @@ def filtrar_dataframe(df, filtros):
                 df_filtrado = df_filtrado[df_filtrado["country"].isin(filtros["pais"])]
                 df_filtrado = df_filtrado.dropna(subset=["country"])
 
-    # provincia
+    # filtrado de provincias
     if "provincia" in filtros:
         if filtros["provincia"]:
             df_filtrado = df_filtrado[df_filtrado["stateProvince"].isin(filtros["provincia"])]
@@ -259,18 +260,14 @@ def filtrar_dataframe(df, filtros):
     # convertir columna a fecha
     df_filtrado["eventDate"] = pd.to_datetime(df_filtrado["eventDate"],errors="coerce", utc="True")
 
-    # eliminar fechas inválidas
+    # eliminar fechas invalidas
     df_filtrado = df_filtrado.dropna(subset=["eventDate"])
-
+    # filtrado de fechas
     if "fecha_inicio" in filtros and "fecha_fin" in filtros:
-
+        # primero convierto las fechas de inicio y fin a mismo formato
         inicio = pd.to_datetime(filtros["fecha_inicio"], utc="True")
         fin = pd.to_datetime(filtros["fecha_fin"], utc="True")
-
-        df_filtrado = df_filtrado[
-        (df_filtrado["eventDate"] >= inicio)
-        &
-        (df_filtrado["eventDate"] <= fin)
-    ]
+        # y hago el filtrado
+        df_filtrado = df_filtrado[(df_filtrado["eventDate"] >= inicio) & (df_filtrado["eventDate"] <= fin)]
 
     return df_filtrado
