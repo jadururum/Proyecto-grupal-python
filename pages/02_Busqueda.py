@@ -15,12 +15,11 @@ st.header("Búsqueda 🔍")
 clave_dataset = st.session_state.get("dataset_elegido")
 
 if clave_dataset:
-    dataset_seleccionado = DATASETS_INFO[clave_dataset]
 
-    with open(dataset_seleccionado["PATH"], "r", encoding=dataset_seleccionado["encoding"]) as dataset:
-          lector = csv.reader(dataset, delimiter=dataset_seleccionado["separador"])
-          columnas = next(lector)
+    dataset_seleccionado = st.session_state["df"]
 
+    columnas = dataset_seleccionado.columns.tolist()
+    
     columna_elegida = st.selectbox("Selecciona la columna donde buscar:", columnas)
     texto_ingresado = st.text_input("Ingresa el valor a buscar: ")
 
@@ -28,7 +27,7 @@ if clave_dataset:
         if texto_ingresado:
             resultados = busqueda_por_texto_libre(dataset_seleccionado, columna_elegida, texto_ingresado) #Llamo a la función creada para el ejercicio
             
-            if resultados:
+            if not resultados.empty:
                 st.success(f"Se encontraron {len(resultados)} coincidencias.")
                 st.dataframe(resultados) # Muestra la tabla de resultados.
             else:
@@ -37,6 +36,7 @@ if clave_dataset:
             st.error("Por favor, ingresa un texto antes de buscar.")
 else:
     st.warning(" Por favor, selecciona un dataset en el menú lateral.")
+
 
 
 #Ejercicio 2C

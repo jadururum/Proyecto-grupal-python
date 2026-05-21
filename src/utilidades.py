@@ -201,23 +201,15 @@ def indicador_sidebar():
 # Parte 2- Ejercicio 2.A
 def busqueda_por_texto_libre(dataset, columna, texto):
     """
-    Busca coincidencias de un texto dentro de una columna específica del dataset.
-    Returna una lista con los registros que coincidan.
+    Busca coincidencias de un texto dentro de una columna específica de un DataFrame de Pandas.
+    Retorna un DataFrame filtrado con los resultados.
     """
-    resultados = [] # Declaro una lista vacía.
-
     busqueda_lower = texto.lower().strip() # Transformamos todo a minúscula para que cumpla con ser case-insensitive.
 
-    with open(dataset["PATH"], "r", encoding=dataset["encoding"]) as dataset:
-        lector = csv.DictReader(dataset)
-
-        for fila in lector:
-            valor_columna = str(fila.get(columna,"")).lower()
-
-            if busqueda_lower in valor_columna:
-                resultados.append(fila)
+    resultados = dataset[dataset[columna].astype(str).str.contains(busqueda_lower, case=False, na=False)]
  
     return resultados
+
 
 def filtrar_dataframe(df, filtros):
     """Esta funcion recibe un dataframe y un diccionario con los filtros a usar para dicho dataframe, y retorna uno nuevo con solo los registros que cumplan con dichos filtros"""
