@@ -101,28 +101,59 @@ def generar_registro_vacio(columnas):
 
 
 # Ejercicio 4.D
-def preparar_registro(estructura_A, nombre_dataset, ultimo_id):
+
+def preparar_registro(estructura_A, nombre_dataset, archivo_csv):
     """
-    Esta función prepara un nuevo registro para ser agregado a un dataset, tomando la información de la estructura A y asignándole un nuevo ID.
-    Recibe la estructura A, el nombre del dataset al que se va a agregar el registro
-    y el último ID utilizado en ese dataset. Retorna una lista con los datos del nuevo registro listos para ser escritos en el archivo CSV.
+    Prepara un nuevo registro para ser agregado a un dataset.
+    Lee el archivo CSV para encontrar el último numero de  ID y genera el nuevo.
+    Retorna una lista con los datos listos para escribir en el CSV.
     """
-    # Acceder al subdiccionario del dataset elegido
-    registro_dict = estructura_A[nombre_dataset]
 
-    nuevo_id = ultimo_id + 1
+    # Leo el archivo y consigo  el último ID del dataset correspondiente
+    with open(archivo_csv, newline='', encoding='utf-8') as f:
+        reader = csv.DictReader(f)
+        ids = [] #almaceno los ids del dataset
+        for fila in reader:
+            if nombre_dataset == "xenocanto":
+                # IDs tipo "XC999540" porque asi es el formato en xenocanto
+                if fila.get("catalogNumber"):
+                    num = int(fila["catalogNumber"].replace("XC", "")) #con el replace quito posibles prefijos que molesten
+                    ids.append(num)
+            elif nombre_dataset == "inaturalist":
+                if fila.get("id"):   #verifico si tiene columna id
+                    ids.append(int(fila["id"]))
+            elif nombre_dataset == "iadiza":
+                if fila.get("gbifID"):
+                    ids.append(int(fila["gbifID"]))
 
-    # Copiar y agregar ID
-    registro_completo = registro_dict.copy()
-    registro_completo["ID"] = nuevo_id
+        ultimo_id = max(ids) if ids else 0 #de esos ids, tomo el valor maximo para asi saber el ultimo, pq pueden estar desordenados
 
-    # obtengo las columnas de los datos de la estructura A, y las cargo junto a sus datos en una lista para agregar al csv
-    fila_csv = [] #lista donde cargare los datos a agregar en el dataset
-    columnas = list(registro_completo.keys())
-    for col in columnas:
-        fila_csv.append(registro_completo[col])
+    # Genero nuevo ID según dataset
+    if nombre_dataset == "xenocanto":
+        nuevo_id = f"XC{ultimo_id + 1}"
+    elif nombre_dataset == "inaturalist":
+        nuevo_id = ultimo_id + 1
+    elif nombre_dataset == "iadiza":
+        nuevo_id = ultimo_id + 1
+    else:
+        nuevo_id = ultimo_id + 1  # fallback genérico
+
+    # Copio estructura y agrego ID
+    registro_completo = estructura_A[nombre_dataset].copy()
+    if nombre_dataset == "xenocanto":
+        registro_completo["catalogNumber"] = nuevo_id
+    elif nombre_dataset == "inaturalist":
+        registro_completo["id"] = nuevo_id
+    elif nombre_dataset == "iadiza":
+        registro_completo["gbifID"] = nuevo_id
+    else:
+        registro_completo["ID"] = nuevo_id
+
+    # Convertir a lista para CSV
+    fila_csv = [registro_completo[col] for col in registro_completo.keys()]
 
     return fila_csv
+
 
 # Ejercicio 7.B
 def registrar_en_log(dataset_actual, operacion, cantidad, error = 0):
