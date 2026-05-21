@@ -13,9 +13,11 @@ def getColumnas(dataset_actual):
     #Abro el dataset con los datos que me paso el programa principal
     try:
      with open(dataset_actual["PATH"], "r", encoding=(dataset_actual["encoding"])) as dataset:
-        csv_reader = list(csv.reader(dataset, delimiter=(dataset_actual["separador"])))
+        reader = csv.reader(dataset, delimiter = dataset_actual["separador"]) 
+    
+        header = next(reader)
     #devuelvo las columnas
-     return csv_reader[0]
+     return header
     except FileNotFoundError:
         print(f"Error: Archivo {dataset_actual["PATH"]} no encontrado")
     except Exception as e:
@@ -216,3 +218,59 @@ def busqueda_por_texto_libre(dataset, columna, texto):
                 resultados.append(fila)
  
     return resultados
+
+def filtrar_dataframe(df, filtros):
+    """Esta funcion recibe un dataframe y un diccionario con los filtros a usar para dicho dataframe, y retorna uno nuevo con solo los registros que cumplan con dichos filtros"""
+    
+    clave_dataset = st.session_state.get("dataset_elegido")
+    df_filtrado = df.copy()
+    # eliminar filas vacías
+    df_filtrado = df_filtrado.dropna(
+        subset=[
+        "scientificName",
+        "recordedBy",
+        "eventDate"
+    ])
+    # nombre científico
+    if "nombre" in filtros:
+        if filtros["nombre"]:
+            df_filtrado = df_filtrado[df_filtrado["scientificName"].isin(filtros["nombre"])]
+    # observador
+    if "observador" in filtros:
+        texto = filtros["observador"]
+        if texto:
+            df_filtrado = df_filtrado[df_filtrado["recordedBy"].str.contains(texto,case=False,na=False)]
+
+    # pais
+    if "pais" in filtros:
+        if filtros["pais"]:
+            if clave_dataset == 2:
+                df_filtrado = df_filtrado[df_filtrado["publishingCountry"].isin(filtros["pais"])]
+                df_filtrado = df_filtrado.dropna(subset=["publishingCountry"])
+            else:
+                df_filtrado = df_filtrado[df_filtrado["country"].isin(filtros["pais"])]
+                df_filtrado = df_filtrado.dropna(subset=["country"])
+
+    # provincia
+    if "provincia" in filtros:
+        if filtros["provincia"]:
+            df_filtrado = df_filtrado[df_filtrado["stateProvince"].isin(filtros["provincia"])]
+
+    # convertir columna a fecha
+    df_filtrado["eventDate"] = pd.to_datetime(df_filtrado["eventDate"],errors="coerce", utc="True")
+
+    # eliminar fechas inválidas
+    df_filtrado = df_filtrado.dropna(subset=["eventDate"])
+
+    if "fecha_inicio" in filtros and "fecha_fin" in filtros:
+
+        inicio = pd.to_datetime(filtros["fecha_inicio"], utc="True")
+        fin = pd.to_datetime(filtros["fecha_fin"], utc="True")
+
+        df_filtrado = df_filtrado[
+        (df_filtrado["eventDate"] >= inicio)
+        &
+        (df_filtrado["eventDate"] <= fin)
+    ]
+
+    return df_filtrado

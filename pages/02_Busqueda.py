@@ -2,7 +2,7 @@ import streamlit as st
 import pandas as pd
 import csv 
 from constantes import DATASETS_INFO
-from src.utilidades import configurar_sidebar, indicador_sidebar, busqueda_por_texto_libre
+from src.utilidades import configurar_sidebar, indicador_sidebar, busqueda_por_texto_libre, filtrar_dataframe
 
 configurar_sidebar()
 
@@ -43,17 +43,59 @@ else:
 """Como este ejercicio trabaja con un dataset resultante de los ejercicios 
 2A y 2B , y estos aun no estan hechos, temporalmente pongo un dataset de ejemplo de implementacion"""
 #cargo dataset de ejemplo (provisional)
-df_result = pd.read_csv("processed_datasets/airports.csv")
+df_result = pd.read_csv(dataset_seleccionado["PATH"], sep=dataset_seleccionado["separador"])
+
+filtros = {}
+nombres_cientificos = sorted(df_result["scientificName"].dropna().unique())
+if clave_dataset == 2 :
+    paises = sorted(df_result["publishingCountry"].dropna().unique())
+else:
+    if clave_dataset == 3:
+        provincias = sorted(df_result["stateProvince"].dropna().unique())
+        paises = []
+    if clave_dataset == 1:
+        paises = sorted(df_result["country"].dropna().unique())
+
+usar_nombre = st.checkbox("Filtrar por nombre científico")
+if usar_nombre:
+    filtros["nombre"] = st.multiselect("Seleccione nombres cientificos",nombres_cientificos)
+
+usar_observador = st.checkbox("Filtrar por observador")
+if usar_observador:
+     filtros["observador"] = st.text_input("Ingrese observador")
+
+usar_pais = st.checkbox("Filtrar por país", disabled=(clave_dataset == 3))
+if usar_pais:
+   filtros["pais"] = st.multiselect("Seleccione países",paises)
+
+usar_provincia = st.checkbox("Filtrar por provincia", disabled=(clave_dataset == 2 or clave_dataset == 1))
+if usar_provincia:
+    filtros["provincia"] = st.multiselect("Seleccione provincias",provincias)
+
+usar_fecha = st.checkbox("Filtrar por fecha")
+if usar_fecha:
+    filtros["fecha_inicio"] = st.date_input("Fecha inicio")
+    filtros["fecha_fin"] = st.date_input("Fecha fin")
+
+df_filtrado = filtrar_dataframe(df_result, filtros)
+
 
 st.header("Búsqueda") #agrego titulo
 st.subheader("Resultados de la búsqueda") #agrego un subtitulo
-st.write(f"Cantidad de registros encontrados: {len(df_result)}") #muestro la cantidad de registros que contiene el dataset 
+st.write(f"Cantidad de registros encontrados: {len(df_filtrado)}") #muestro la cantidad de registros que contiene el dataset 
 
-columnas_relevantes = ["scientificName", "country", "stateProvince", "eventDate", "recordedBy"] #cargo en una lista, las columnas de interes, seleccionadas por nosotros
-df_mostrar = df_result[columnas_relevantes] #guardo en una variable los datos que contienen esas columnas dentro del dataset
+#cargo en una lista, las columnas de interes, seleccionadas por nosotros
+if clave_dataset == 2 :
+    columnas_relevantes = ["scientificName", "publishingCountry", "eventDate", "recordedBy"] 
+if clave_dataset == 1:
+    columnas_relevantes = ["scientificName", "country", "eventDate", "recordedBy"]
+if clave_dataset == 3:
+    columnas_relevantes = ["scientificName", "county", "eventDate", "recordedBy"]
+df_mostrar = df_filtrado[columnas_relevantes] #guardo en una variable los datos que contienen esas columnas dentro del dataset
 
 st.dataframe(df_mostrar, use_container_width=True) #muestro el dataset con las columnas de interes en la pagina, de forma interactiva
 
 # Acceso al detalle
 registro_id = st.selectbox("Selecciona un índice", df_mostrar.index) #se le muestra al usuario los indices de los registros del dataset, y el usuario selecciona el que quiere visualizar.
-st.write(df_mostrar.loc[registro_id]) #muestra en la pagina, el  registro seleccionado del dataset
+if registro_id:
+    st.write(df_mostrar.loc[registro_id]) #muestra en la pagina, el  registro seleccionado del dataset
