@@ -2,7 +2,7 @@ import streamlit as st
 import pandas as pd
 import csv 
 from constantes import DATASETS_INFO
-from src.utilidades import configurar_sidebar, indicador_sidebar, busqueda_por_texto_libre, filtrar_dataframe
+from src.utilidades import obtener_fecha_y_hora_actual, configurar_sidebar, indicador_sidebar, busqueda_por_texto_libre, filtrar_dataframe
 
 configurar_sidebar()
 
@@ -104,3 +104,36 @@ st.dataframe(df_mostrar, use_container_width=True) #muestro el dataset con las c
 registro_id = st.selectbox("Selecciona un índice", df_mostrar.index) #se le muestra al usuario los indices de los registros del dataset, y el usuario selecciona el que quiere visualizar.
 if registro_id:
     st.write(df_mostrar.loc[registro_id]) #muestra en la pagina, el  registro seleccionado del dataset
+
+
+#Ejercicio 2.D
+dataset_final = df_filtrado.to_csv(index=False, sep=dataset_seleccionado["separador"], encoding=dataset_seleccionado["encoding"])
+nombre_de_descarga = f"{dataset_seleccionado["nombre"]}_{obtener_fecha_y_hora_actual()}.csv"
+st.download_button(
+    label="Exportar resultado", 
+    data= dataset_final, 
+    file_name=nombre_de_descarga, 
+    mime="text/csv",  
+)
+
+# Ejercicio 2.E
+st.subheader("Resumen estadístico")
+
+especies_unicas = df_filtrado["scientificName"].nunique()
+
+if clave_dataset == 2:
+    paises_representados = df_filtrado["publishingCountry"].nunique()
+else:
+    paises_representados = df_filtrado["country"].nunique()
+
+if clave_dataset == 2:
+    provincias_representadas = "No disponible para este dataset"
+else:
+    provincias_representadas = df_filtrado["stateProvince"].nunique()
+
+observadores = df_filtrado["recordedBy"].nunique()
+
+st.write(f"Cantidad de especies únicas: {especies_unicas}")
+st.write(f"Países representados: {paises_representados}")
+st.write(f"Provincias representadas: {provincias_representadas}")
+st.write(f"Cantidad de observadores que aportaron sus hallazgos: {observadores}")
