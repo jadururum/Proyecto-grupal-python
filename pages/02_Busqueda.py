@@ -10,7 +10,7 @@ indicador_sidebar()
 
 #Esta es la pagina de Busqueda 
 
-st.header("Búsqueda 🔍")
+st.header("Búsqueda por texto libre 🔍")
 
 clave_dataset = st.session_state.get("dataset_elegido")
 
@@ -41,9 +41,10 @@ else:
 
 
 #Ejercicio 2C
-
 #lista con los filtros seleccionados
 filtros = {}
+
+st.header("Búsqueda por filtros 🔍") #agrego titulo
 
 # guardo los datos de las columnas por las que se puede filtrar
 nombres_cientificos = sorted(df_result["scientificName"].dropna().unique())
@@ -82,8 +83,6 @@ if usar_fecha:
 #llamo a la funcion para filtrar el dataset
 df_filtrado = filtrar_dataframe(df_result, filtros)
 
-
-st.header("Búsqueda") #agrego titulo
 st.subheader("Resultados de la búsqueda") #agrego un subtitulo
 st.write(f"Cantidad de registros encontrados: {len(df_filtrado)}") #muestro la cantidad de registros que contiene el dataset filtrado
 
