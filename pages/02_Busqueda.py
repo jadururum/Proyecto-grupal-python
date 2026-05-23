@@ -16,16 +16,17 @@ clave_dataset = st.session_state.get("dataset_elegido")
 
 if clave_dataset:
 
-    dataset_seleccionado = st.session_state["df"]
+    dataset_seleccionado = DATASETS_INFO[clave_dataset]
+    df_result = st.session_state["df"]
 
-    columnas = dataset_seleccionado.columns.tolist()
+    columnas = df_result.columns.tolist()
     
     columna_elegida = st.selectbox("Selecciona la columna donde buscar:", columnas)
     texto_ingresado = st.text_input("Ingresa el valor a buscar: ")
 
     if st.button("Buscar coincidencias"):
         if texto_ingresado:
-            resultados = busqueda_por_texto_libre(dataset_seleccionado, columna_elegida, texto_ingresado) #Llamo a la función creada para el ejercicio
+            resultados = busqueda_por_texto_libre(df_result, columna_elegida, texto_ingresado) #Llamo a la función creada para el ejercicio
             
             if not resultados.empty:
                 st.success(f"Se encontraron {len(resultados)} coincidencias.")
@@ -40,8 +41,6 @@ else:
 
 
 #Ejercicio 2C
-#cargo el dataset
-df_result = pd.read_csv(dataset_seleccionado["PATH"], sep=dataset_seleccionado["separador"])
 
 #lista con los filtros seleccionados
 filtros = {}
@@ -126,7 +125,7 @@ if clave_dataset == 2:
 else:
     paises_representados = df_filtrado["country"].nunique()
 
-if clave_dataset == 2:
+if clave_dataset == 2 or clave_dataset == 1:
     provincias_representadas = "No disponible para este dataset"
 else:
     provincias_representadas = df_filtrado["stateProvince"].nunique()
