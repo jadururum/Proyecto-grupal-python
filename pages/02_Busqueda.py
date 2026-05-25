@@ -12,32 +12,37 @@ indicador_sidebar()
 
 st.header("Búsqueda 🔍")
 
+# Ejercicio 2.A (Búsqueda por texto libre)
 st.subheader("Búsqueda por texto libre")
 
 clave_dataset = st.session_state.get("dataset_elegido")
 
+# Verifico que se haya seleccionado un dataset antes de mostrar las opciones de búsqueda
 if clave_dataset:
-
-    dataset_seleccionado = DATASETS_INFO[clave_dataset]
+    # Cargo el dataframe del dataset seleccionado
     df_result = st.session_state["df"]
-
+    # Obtengo la lista de columnas del dataframe para mostrar en el selectbox
     columnas = df_result.columns.tolist()
-    
+    # Muestro el selectbox para elegir la columna y el input para ingresar el texto a buscar
     columna_elegida = st.selectbox("Selecciona la columna donde buscar:", columnas)
     texto_ingresado = st.text_input("Ingresa el valor a buscar: ")
-
+    # Botón para ejecutar la búsqueda
     if st.button("Buscar coincidencias"):
+        # Llamo a la función de búsqueda por texto libre y muestro los resultados
         if texto_ingresado:
-            resultados = busqueda_por_texto_libre(df_result, columna_elegida, texto_ingresado) #Llamo a la función creada para el ejercicio
-            
+            resultados = busqueda_por_texto_libre(df_result, columna_elegida, texto_ingresado) 
+            # Muestro un mensaje con la cantidad de coincidencias encontradas y la tabla de resultados
             if not resultados.empty:
                 st.success(f"Se encontraron {len(resultados)} coincidencias.")
                 st.dataframe(resultados) # Muestra la tabla de resultados.
             else:
+                # Si no se encontraron coincidencias, muestro un mensaje.
                 st.info("No se encontraron registros que coincidan con tu búsqueda.")
         else:
+            # Si el usuario no ingresó ningún texto, muestro un mensaje de error.
             st.error("Por favor, ingresa un texto antes de buscar.")
 else:
+    # Si no se ha seleccionado ningún dataset, muestro un mensaje de advertencia.
     st.warning(" Por favor, selecciona un dataset en el menú lateral.")
 
 
@@ -107,6 +112,7 @@ if registro_id:
 
 
 #Ejercicio 2.D
+dataset_seleccionado = DATASETS_INFO[clave_dataset]
 dataset_final = df_filtrado.to_csv(index=False, sep=dataset_seleccionado["separador"], encoding=dataset_seleccionado["encoding"])
 nombre_de_descarga = f"{dataset_seleccionado["nombre"]}_{obtener_fecha_y_hora_actual()}.csv"
 st.download_button(
