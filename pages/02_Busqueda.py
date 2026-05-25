@@ -10,7 +10,9 @@ indicador_sidebar()
 
 #Esta es la pagina de Busqueda 
 
-st.header("Búsqueda por texto libre 🔍")
+st.header("Búsqueda 🔍")
+
+st.subheader("Búsqueda por texto libre")
 
 clave_dataset = st.session_state.get("dataset_elegido")
 
@@ -44,7 +46,7 @@ else:
 #lista con los filtros seleccionados
 filtros = {}
 
-st.header("Búsqueda por filtros 🔍") #agrego titulo
+st.subheader("Búsqueda por filtros") #agrego titulo
 
 # guardo los datos de las columnas por las que se puede filtrar
 nombres_cientificos = sorted(df_result["scientificName"].dropna().unique())
