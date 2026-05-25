@@ -99,7 +99,7 @@ if clave_dataset == 1:
 if clave_dataset == 2 :
     columnas_relevantes = ["scientificName", "publishingCountry", "eventDate", "recordedBy"] 
 if clave_dataset == 3:
-    columnas_relevantes = ["scientificName", "county", "eventDate", "recordedBy"]
+    columnas_relevantes = ["scientificName", "eventDate", "recordedBy"]
 
 df_mostrar = df_filtrado[columnas_relevantes] #guardo en una variable los datos que contienen esas columnas dentro del dataset
 
@@ -129,6 +129,8 @@ especies_unicas = df_filtrado["scientificName"].nunique()
 
 if clave_dataset == 2:
     paises_representados = df_filtrado["publishingCountry"].nunique()
+elif clave_dataset == 3:
+    paises_representados = "No disponible para este dataset"
 else:
     paises_representados = df_filtrado["country"].nunique()
 
