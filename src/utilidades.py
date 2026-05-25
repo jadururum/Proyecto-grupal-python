@@ -192,10 +192,13 @@ def configurar_sidebar():
     Muestra el selector de dataset en el sidebar
     y lo guarda en session_state.
     """
-    #   Inicializo el session_state si no existe
+    # Inicializo el session_state si no existe, ya que al abrir la página siempre está seleccionado por defecto el primer dataset.
     if "dataset_elegido" not in st.session_state:
-        st.session_state["dataset_elegido"] = list(DATASETS_INFO.keys())[0]
-    
+        primer_dataset = list(DATASETS_INFO.keys())[0]
+        st.session_state["dataset_elegido"] = primer_dataset
+        st.session_state["df"] = cargar_dataset(primer_dataset)
+        st.session_state["fecha_hora_seleccion"] = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
+
     #selector en el side bar
     dataset_elegido = st.sidebar.selectbox(
         "Elegí un dataset",
@@ -204,7 +207,7 @@ def configurar_sidebar():
     )
 
     #   Cargar y guardar en session_state
-    if dataset_elegido not in st.session_state or st.session_state["dataset_elegido"] != dataset_elegido:
+    if dataset_elegido !=st.session_state.get("dataset_elegido"):
         st.session_state["df"] = cargar_dataset(dataset_elegido)
         st.session_state["dataset_elegido"] = dataset_elegido
         st.session_state["fecha_hora_seleccion"] = datetime.now().strftime("%d/%m/%Y %H:%M:%S") # Agregado para el ejercicio 1.C
