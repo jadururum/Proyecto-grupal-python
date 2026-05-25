@@ -2,7 +2,7 @@ import streamlit as st
 import pandas as pd
 import csv 
 from constantes import DATASETS_INFO
-from src.utilidades import obtener_fecha_y_hora_actual, configurar_sidebar, indicador_sidebar, busqueda_por_texto_libre, filtrar_dataframe
+from src.utilidades import obtener_fecha_y_hora_actual, configurar_sidebar, indicador_sidebar, busqueda_por_texto_libre, filtrar_dataframe, cargar_dataset
 
 configurar_sidebar()
 
@@ -20,7 +20,7 @@ clave_dataset = st.session_state.get("dataset_elegido")
 # Verifico que se haya seleccionado un dataset antes de mostrar las opciones de búsqueda
 if clave_dataset:
     # Cargo el dataframe del dataset seleccionado
-    df_result = st.session_state["df"]
+    df_result = cargar_dataset(clave_dataset)
     # Obtengo la lista de columnas del dataframe para mostrar en el selectbox
     columnas = df_result.columns.tolist()
     # Muestro el selectbox para elegir la columna y el input para ingresar el texto a buscar

@@ -196,7 +196,6 @@ def configurar_sidebar():
     if "dataset_elegido" not in st.session_state:
         primer_dataset = list(DATASETS_INFO.keys())[0]
         st.session_state["dataset_elegido"] = primer_dataset
-        st.session_state["df"] = cargar_dataset(primer_dataset)
         st.session_state["fecha_hora_seleccion"] = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
 
     #selector en el side bar
@@ -208,11 +207,8 @@ def configurar_sidebar():
 
     #   Cargar y guardar en session_state
     if dataset_elegido !=st.session_state.get("dataset_elegido"):
-        st.session_state["df"] = cargar_dataset(dataset_elegido)
         st.session_state["dataset_elegido"] = dataset_elegido
         st.session_state["fecha_hora_seleccion"] = datetime.now().strftime("%d/%m/%Y %H:%M:%S") # Agregado para el ejercicio 1.C
-    elif "df" not in st.session_state:
-        st.session_state["df"] = cargar_dataset(dataset_elegido)
 
 # Parte 2- Ejercicio 1.C
 def indicador_sidebar():
@@ -222,10 +218,10 @@ def indicador_sidebar():
     st.sidebar.markdown("---") 
     st.sidebar.markdown("### Información del Dataset")
     
-    if "dataset_elegido" in st.session_state and "df" in st.session_state:
+    if "dataset_elegido" in st.session_state:
         clave = st.session_state["dataset_elegido"]
         nombre = DATASETS_INFO[clave]["nombre"]
-        cantidad_registros = len(st.session_state["df"]) 
+        cantidad_registros = DATASETS_INFO[clave]["cant"]
         fecha_hora = st.session_state.get("fecha_hora_seleccion", "Fecha no disponible")
         
         st.sidebar.write(f"**Nombre del dataset:** {nombre}")
