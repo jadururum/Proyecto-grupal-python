@@ -4,6 +4,7 @@ from pathlib import Path
 from constantes import DATASETS_INFO
 import pandas as pd
 import streamlit as st
+import matplotlib.pyplot as plt
 
 # Ejercicio 2. B
 def getColumnas(dataset_actual):
@@ -293,3 +294,41 @@ def filtrar_dataframe(df, filtros):
         df_filtrado = df_filtrado[(df_filtrado["eventDate"] >= inicio) & (df_filtrado["eventDate"] <= fin)]
 
     return df_filtrado
+
+def preparar_datos_completitud(dataset_actual):
+    """
+    Calcula el porcentaje de completitud(valores no nulos) por columna para un dataset.
+    """
+    # Llamamos a la función 2F
+    from src.exploracion_de_datos import procentaje_columnas
+    dict_nulos = procentaje_columnas(dataset_actual)
+    
+    # Transformamos ya que queremos completitud
+    datos_completitud = {col: (100.0 - val) for col, val in dict_nulos.items()}
+    
+    # Creamos el DataFrame
+    df = pd.DataFrame(list(datos_completitud.items()), columns=['Columna', 'Completitud'])
+    
+    # Ordenamos de mayor a menor completitud
+    df = df.sort_values(by='Completitud', ascending=True)
+    
+    return df
+
+def generar_grafico_completitud(df, clave):
+    """
+    Genera el gráfico de completitud.
+    """
+    # Si el dataset es el de xenocanto, hago el gráfico más grande porque tiene muchas columnas.
+    if clave == 3:
+        fig, ax = plt.subplots(figsize=(10, 30))
+    else:
+        fig, ax = plt.subplots(figsize=(10,12))
+    # Gráfico de barras horizontales
+    ax.barh(df['Columna'], df['Completitud'], color='green')
+    
+    ax.set_title("Completitud de columnas (%)")
+    ax.set_xlabel("Porcentaje de completitud")
+    
+    plt.tight_layout()
+    
+    return fig # Devolvemos la figura lista
