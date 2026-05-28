@@ -7,7 +7,33 @@ configurar_sidebar()
 indicador_sidebar()
 
 st.header("Visualización")
-# Ejercicio 3C
+
+def cantidad_de_localidades(df):
+    st.subheader("Visuliación de registros por localidad")
+    n = st.slider("Cantidad de ubicaciones a mostrar", min_value=2, max_value=10, value=5)
+
+    if "country" in df.columns and df["country"].nunique() > 1:
+        contador = df["country"].value_counts().head(n).reset_index()
+        columna = "country"
+    elif "stateProvince" in df.columns:
+        contador = df["stateProvince"].value_counts().head(n).reset_index()
+        columna = "stateProvince"
+    elif "locality" in df.columns:
+        contador = df["locality"].value_counts().head(n).reset_index()
+        columna = "locality"
+
+    fig, ax = plt.subplots(figsize=(12, 6))
+
+    ax.bar(contador[columna], contador["count"])
+
+    ax.set_title("Registros por localidad")
+    ax.set_xlabel("Localidad")
+    ax.set_ylabel("Cantidad de registros")
+    plt.xticks(rotation=60, ha="right")
+
+    st.pyplot(fig)
+
+
 def nivel_taxonomico(df):
     st.subheader("Visualización de registros por nivel taxonómico")
 
@@ -36,19 +62,23 @@ def nivel_taxonomico(df):
     else :
         st.error("Este dataset no contiene columnas taxonómicas disponibles.")
 
-# obtengo el dataset elegido en el sidebar y llamo a la funcion creada 
+
+# obtengo el dataset elegido en el sidebar y llamo a las funcion creadas 
 clave_dataset = st.session_state.get("dataset_elegido")
 if clave_dataset:
     df = cargar_dataset(clave_dataset)
+    
+    # Ejercicio 3A
+    cantidad_de_localidades(df)
+
+
+    # Ejercicio 3C
     nivel_taxonomico(df)
-else:
-    st.warning("Por favor, selecciona un dataset en el menú lateral.")
 
-# Ejercicio 3.D (Parte 2)
 
-st.subheader("Análisis de completitud de datos 📊")
+    # Ejercicio 3.D (Parte 2)
+    st.subheader("Análisis de completitud de datos 📊")
 
-if clave_dataset:
     config_dataset = DATASETS_INFO[clave_dataset]
     # Creamos un botón para mostrar el gráfico
     if st.button("Analizar completitud"):
@@ -61,5 +91,7 @@ if clave_dataset:
         # Mostrar la tabla (Para ver con detalle los datos)
         with st.expander("Ver datos detallados"):
             st.dataframe(df_completitud)
+    
 else:
-    st.warning ("Por favor, selecciona un dataset en el menú lateral.")
+    st.warning("Por favor, selecciona un dataset en el menú lateral.")
+
