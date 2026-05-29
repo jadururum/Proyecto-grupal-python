@@ -110,17 +110,15 @@ if clave_dataset:
     st.subheader("Análisis de completitud de datos 📊")
 
     config_dataset = DATASETS_INFO[clave_dataset]
-    # Creamos un botón para mostrar el gráfico
-    if st.button("Analizar completitud"):
         # Obtenemos los datos procesados
-        df_completitud = preparar_datos_completitud(config_dataset) 
+    df_completitud = preparar_datos_completitud(config_dataset) 
         # Generamos el gráfico
-        fig = generar_grafico_completitud(df_completitud, clave_dataset)   
+    fig = generar_grafico_completitud(df_completitud, clave_dataset)   
         # Lo mostramos
-        st.pyplot(fig) 
-        # Mostrar la tabla (Para ver con detalle los datos)
-        with st.expander("Ver datos detallados"):
-            st.dataframe(df_completitud)
+    st.pyplot(fig) 
+    # Mostrar la tabla (Para ver con detalle los datos)
+    with st.expander("Ver datos detallados"):
+        st.dataframe(df_completitud)
     
 else:
     st.warning("Por favor, selecciona un dataset en el menú lateral.")

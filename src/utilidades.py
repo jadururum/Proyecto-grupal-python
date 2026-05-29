@@ -318,14 +318,17 @@ def generar_grafico_completitud(df, clave):
     """
     Genera el gráfico de completitud.
     """
-    # Si el dataset es el de xenocanto, hago el gráfico más grande porque tiene muchas columnas.
-    if clave == 3:
-        fig, ax = plt.subplots(figsize=(10, 30))
-    else:
-        fig, ax = plt.subplots(figsize=(10,12))
+    df_filtrado = df[df['Completitud'] > 0]
+
+    if df_filtrado.empty:
+        df_filtrado = df
+
+    fig, ax = plt.subplots(figsize=(10,12))
     # Gráfico de barras horizontales
-    ax.barh(df['Columna'], df['Completitud'], color='green')
+    ax.barh(df_filtrado['Columna'], df_filtrado['Completitud'], color='green')
     
+    ax.set_ylim(-0.5, len(df_filtrado) - 0.5)
+
     ax.set_title("Completitud de columnas (%)")
     ax.set_xlabel("Porcentaje de completitud")
     
