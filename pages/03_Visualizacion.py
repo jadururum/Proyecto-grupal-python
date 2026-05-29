@@ -79,14 +79,15 @@ def grafico_registros_anual(df):
     registros_por_anio.values,  # cantidad
     )
 
+    st.subheader("Visuliación de registros por año")
     ax.set_title("Registros por año")
     ax.set_xlabel("Año")
     ax.set_ylabel("Cantidad de registros")
     excluidos = df["eventDate"].isna().sum()
-    st.write(f"Registros excluidos por fecha inválida o nula: {excluidos}")
 
     # Mostrarlo en Streamlit
     st.pyplot(fig)
+    st.write(f"Registros excluidos por fecha inválida o nula: {excluidos}")
     plt.close(fig)
     
 
