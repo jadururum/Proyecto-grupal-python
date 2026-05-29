@@ -2,6 +2,7 @@ import streamlit as st
 from src.utilidades import configurar_sidebar, indicador_sidebar,cargar_dataset, generar_grafico_completitud, preparar_datos_completitud
 import matplotlib.pyplot as plt
 from constantes import DATASETS_INFO
+import pandas as pd
 configurar_sidebar()
 
 indicador_sidebar()
@@ -61,7 +62,33 @@ def nivel_taxonomico(df):
         st.pyplot(fig)
     else :
         st.error("Este dataset no contiene columnas taxonómicas disponibles.")
+        
+        
+def grafico_registros_anual(df):
+    #   convertir la columna a fecha
+    df["eventDate"] = pd.to_datetime(df["eventDate"], errors="coerce") #errors="coerce" convierte los valores inválidos a nulo
+    
+    #   extraigo el año
+    df["year"] = df["eventDate"].dt.year
+    
+    registros_por_anio = df["year"].value_counts().sort_index() # ordena de menor a mayor
+    #   creo el grafico 
+    fig, ax = plt.subplots()
+    ax.plot(
+    registros_por_anio.index,   # años
+    registros_por_anio.values,  # cantidad
+    )
 
+    ax.set_title("Registros por año")
+    ax.set_xlabel("Año")
+    ax.set_ylabel("Cantidad de registros")
+    excluidos = df["eventDate"].isna().sum()
+    st.write(f"Registros excluidos por fecha inválida o nula: {excluidos}")
+
+    # Mostrarlo en Streamlit
+    st.pyplot(fig)
+    plt.close(fig)
+    
 
 # obtengo el dataset elegido en el sidebar y llamo a las funcion creadas 
 clave_dataset = st.session_state.get("dataset_elegido")
@@ -71,7 +98,9 @@ if clave_dataset:
     # Ejercicio 3A
     cantidad_de_localidades(df)
 
-
+    # Ejercicio 3B
+    grafico_registros_anual(df)
+    
     # Ejercicio 3C
     nivel_taxonomico(df)
 
