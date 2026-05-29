@@ -51,5 +51,38 @@ if clave_dataset:
                 st.error(f"Ocurrió un error al insertar el registro: {e}")
         else:
             st.error("Error en la validación de los datos. Verifique los campos.")
+
+    # Ejercicio 4B
+
+    st.subheader("Búsqueda de registro por identificador")
+    id = st.text_input("Ingrese el ID del registro a editar: ")
+
+    if st.button("Buscar"):
+        df.columns = df.columns.str.strip()
+        if clave_dataset == 3:
+            id_dataset = "gbifID"
+        else:
+            id_dataset = "id"
+        
+        resultado = df[df[id_dataset].astype(str) == id.strip()]
+
+        if not resultado.empty:
+            # Guardo el registro enfontrado para que sea usado en el formulario
+            st.session_state["registro_a_editar"] = resultado.iloc[0]
+            st.success("Registro encontrado")
+        else:
+            st.error("El ID ingresado no existe en el dataset.")
+    if "registro_a_editar" in st.session_state:
+        registro = st.session_state["registro_a_editar"]
+        st.subheader("Edición de registro")
+        # Creo el formulario
+        with st.form(key=f"form_edicion_{clave_dataset}"):
+            datos_nuevos = {}            
+            for columna in df.columns:
+                datos_nuevos[columna]= st.text_input(columna, value=str(registro.get(columna,"")))
+            if st.form_submit_button("Guardar cambios"):
+                registro_editado = datos_nuevos
+
 else:
-    st.warning("Por favor, selecciona un dataset en el menú lateral.")
+        st.warning("Por favor, selecciona un dataset en el menú lateral.")
+
