@@ -1,5 +1,6 @@
 import streamlit as st
-from src.utilidades import configurar_sidebar, indicador_sidebar,cargar_dataset, generar_grafico_completitud, preparar_datos_completitud
+from pathlib import Path
+from src.utilidades import configurar_sidebar, indicador_sidebar,cargar_dataset, generar_grafico_completitud, preparar_datos_completitud, obtener_datasets, leer_dataset, calcular_metricas, crear_grafico
 import matplotlib.pyplot as plt
 from constantes import DATASETS_INFO
 import pandas as pd
@@ -123,3 +124,47 @@ if clave_dataset:
 else:
     st.warning("Por favor, selecciona un dataset en el menú lateral.")
 
+
+#Ejercicio 3.E Parte 2
+
+resultados = []
+
+#calculo las metricas de cada dataset encontrado
+for dataset_id, info in DATASETS_INFO.items():
+    ruta = info["PATH_SALIDA"]
+
+    #verifico si existe el dataset procesado
+    if not ruta.exists():
+        st.warning(f"No se encontró {info['nombre']}")
+        continue
+    try:
+        #guardo el dataset, calculo sus metricas y lo guardo en la lista de resultados
+        df = leer_dataset(info)
+        metricas = calcular_metricas(df, info)
+        resultados.append({"dataset":info["nombre"],**metricas})
+
+    except Exception as e:
+
+        st.error(f"Error en {info['nombre']}")
+        st.exception(e)
+
+st.title("Comparativa de datasets 📊")
+st.write("Datasets encontrados:")
+
+for r in resultados:
+    st.write("-", r["dataset"])
+
+#si encontre mas de un dataset
+if len(resultados) > 1:
+    #genero el dataframe para mostrar
+    df_mostrar = pd.DataFrame(resultados)
+
+    fig = crear_grafico(df_mostrar)
+    st.pyplot(fig)
+    st.dataframe(df_mostrar)
+
+#sino, muestro que paso
+elif len(resultados) == 1:
+    st.info("Solo hay un dataset procesado.")
+else:
+    st.warning("No hay datasets procesados.")

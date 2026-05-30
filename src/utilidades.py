@@ -5,7 +5,7 @@ from constantes import DATASETS_INFO
 import pandas as pd
 import streamlit as st
 import matplotlib.pyplot as plt
-
+import os
 # Ejercicio 2. B
 def getColumnas(dataset_actual):
     """
@@ -335,3 +335,90 @@ def generar_grafico_completitud(df, clave):
     plt.tight_layout()
     
     return fig # Devolvemos la figura lista
+
+#Las funciones siguientes se usan para el ej 3.E de la parte 2
+
+def obtener_datasets(carpeta_principal):
+    """Esta funcion recibe la informacion de donde buscar datasets y retorna un diccionario 
+    con informacion de todos los dataset que encontro dentro de esa carpeta y sus subcarpetas
+    """
+    datasets = []
+    carpeta_principal = Path(carpeta_principal)
+
+    #recorro las carpetas
+    for carpeta in carpeta_principal.iterdir():
+        #si tengo un dataset adentro lo agrego a la lista
+        if carpeta.is_dir():
+
+            archivos = list(carpeta.rglob("*.csv"))
+            archivos += list(carpeta.rglob("*.txt"))
+
+            #si mi lista no esta vacia, agrego la info de los dataset a un diccionario
+            if archivos:
+                datasets.append({"nombre": carpeta.name,"archivo": archivos[0]})
+    #retorno el diccionario con info de los dataset que encontre
+    return datasets
+
+
+def leer_dataset(info_dataset):
+    """Esta funcion recibe la informacion sobre un dataset encontrado, lo lee y normaliza sus columnas
+    retorna un dataframe en base a dicho dataset, con sus columnas normalizadas
+    """
+    ruta = info_dataset["PATH_SALIDA"]
+    separador = info_dataset["separador"]
+    encoding = info_dataset["encoding"]
+
+    df = pd.read_csv(ruta,sep=separador,encoding=encoding)
+
+    # Normalizar columnas
+    df.columns = (df.columns.str.strip().str.upper())
+
+    return df
+
+def calcular_metricas(df, info_dataset):
+    """Esta funcion calcula las metricas (porcentajes) de cada dataset y retorna un diccionario con esas metricas
+    Recibe un dataframe normalizado, y la informacion de dicho dataset para poder procesarlo"""
+    total_registros = len(df)
+
+    #normalizo la informacion
+    col_lat = info_dataset["col_lat"].upper()
+    col_lon = info_dataset["col_lon"].upper()
+    col_fecha = info_dataset["col_fecha"].upper()
+
+    #calculo las coordenadas validas
+    coord_validas = (df[col_lat].notna() &df[col_lon].notna()).mean() * 100
+
+    #calculo las fechas validas
+    fechas_validas = pd.to_datetime(df[col_fecha],errors="coerce", utc=True).notna().mean() * 100
+    #calculo los campos completos
+    campos_completos = (df.notna().mean().mean()) * 100
+
+    #retorno el diccionario de informacion
+    return {
+    "registros": total_registros,
+    "coord_validas": round(coord_validas, 2),
+    "fecha_valida": round(fechas_validas, 2),
+    "campos_completos": round(campos_completos, 2)
+    }
+
+
+def crear_grafico(df_resumen):
+    """Esta funcion crea un grafico en base a un dataframe de resumen para poder comparar las metricas de varios datasets"""
+
+    fig, ax = plt.subplots(figsize=(10, 5))
+    x = range(len(df_resumen))
+
+    ax.bar(x,df_resumen["coord_validas"],width=0.25,label="Coord válidas")
+    ax.bar([i + 0.25 for i in x],df_resumen["fecha_valida"],width=0.25,label="Fechas válidas")
+    ax.bar([i + 0.50 for i in x],df_resumen["campos_completos"],width=0.25,label="Campos completos")
+    ax.set_xticks([i + 0.25 for i in x])
+    ax.set_xticklabels(df_resumen["dataset"])
+    ax.set_ylabel("Porcentaje")
+    ax.set_title("Comparación de datasets")
+    ax.legend()
+    ax.grid(axis="y")
+    plt.tight_layout()
+
+    return fig
+
+#Aca terminan las funciones del ejercicio 3. E
