@@ -295,46 +295,7 @@ def filtrar_dataframe(df, filtros):
 
     return df_filtrado
 
-def preparar_datos_completitud(dataset_actual):
-    """
-    Calcula el porcentaje de completitud(valores no nulos) por columna para un dataset.
-    """
-    # Llamamos a la función 2F
-    from src.exploracion_de_datos import procentaje_columnas
-    dict_nulos = procentaje_columnas(dataset_actual)
-    
-    # Transformamos ya que queremos completitud
-    datos_completitud = {col: (100.0 - val) for col, val in dict_nulos.items()}
-    
-    # Creamos el DataFrame
-    df = pd.DataFrame(list(datos_completitud.items()), columns=['Columna', 'Completitud'])
-    
-    # Ordenamos de mayor a menor completitud
-    df = df.sort_values(by='Completitud', ascending=True)
-    
-    return df
 
-def generar_grafico_completitud(df):
-    """
-    Genera el gráfico de completitud.
-    """
-    df_filtrado = df[df['Completitud'] > 0]
-
-    if df_filtrado.empty:
-        df_filtrado = df
-
-    fig, ax = plt.subplots(figsize=(10,12))
-    # Gráfico de barras horizontales
-    ax.barh(df_filtrado['Columna'], df_filtrado['Completitud'], color='green')
-    
-    ax.set_ylim(-0.5, len(df_filtrado) - 0.5)
-
-    ax.set_title("Completitud de columnas (%)")
-    ax.set_xlabel("Porcentaje de completitud")
-    
-    plt.tight_layout()
-    
-    return fig # Devolvemos la figura lista
 
 #Las funciones siguientes se usan para el ej 3.E de la parte 2
 

@@ -91,12 +91,52 @@ def grafico_registros_anual(df):
     st.write(f"Registros excluidos por fecha inválida o nula: {excluidos}")
     plt.close(fig)
     
+def datos_completitud(dataset_actual):
+    """
+    Calcula el porcentaje de completitud(valores no nulos) por columna para un dataset.
+    """
+    # Llamamos a la función 2F
+    from src.exploracion_de_datos import procentaje_columnas
+    dict_nulos = procentaje_columnas(dataset_actual)
+    
+    # Transformamos ya que queremos completitud
+    datos_completitud = {col: (100.0 - val) for col, val in dict_nulos.items()}
+    
+    # Creamos el DataFrame
+    df = pd.DataFrame(list(datos_completitud.items()), columns=['Columna', 'Completitud'])
+    
+    # Ordenamos de mayor a menor completitud
+    df = df.sort_values(by='Completitud', ascending=True)
+    
+    df_filtrado = df[df['Completitud'] > 0]
+
+    if df_filtrado.empty:
+        df_filtrado = df
+
+    fig, ax = plt.subplots(figsize=(10,12))
+
+    st.subheader("Análisis de completitud de datos 📊")
+    # Gráfico de barras horizontales
+    ax.barh(df_filtrado['Columna'], df_filtrado['Completitud'], color='green')
+    
+    ax.set_ylim(-0.5, len(df_filtrado) - 0.5)
+
+    ax.set_title("Completitud de columnas (%)")
+    ax.set_xlabel("Porcentaje de completitud")
+    
+    plt.tight_layout()
+    
+    st.pyplot(fig)
+    with st.expander("Ver datos detallados"):
+        st.dataframe(df_filtrado)
+    plt.close(fig)
 
 # obtengo el dataset elegido en el sidebar y llamo a las funcion creadas 
 clave_dataset = st.session_state.get("dataset_elegido")
 if clave_dataset:
     df = cargar_dataset(clave_dataset)
-    
+    config_dataset = DATASETS_INFO[clave_dataset]
+
     # Ejercicio 3A
     cantidad_de_localidades(df)
 
@@ -106,20 +146,8 @@ if clave_dataset:
     # Ejercicio 3C
     nivel_taxonomico(df)
 
-
-    # Ejercicio 3.D (Parte 2)
-    st.subheader("Análisis de completitud de datos 📊")
-
-    config_dataset = DATASETS_INFO[clave_dataset]
-        # Obtenemos los datos procesados
-    df_completitud = preparar_datos_completitud(config_dataset) 
-        # Generamos el gráfico
-    fig = generar_grafico_completitud(df_completitud)   
-        # Lo mostramos
-    st.pyplot(fig) 
-    # Mostrar la tabla (Para ver con detalle los datos)
-    with st.expander("Ver datos detallados"):
-        st.dataframe(df_completitud)
+    # Ejercicio 3.D (Parte 2)  
+    datos_completitud(config_dataset)
     
 else:
     st.warning("Por favor, selecciona un dataset en el menú lateral.")
