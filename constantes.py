@@ -8,32 +8,41 @@ DATASETS_INFO = {
     1 : {
         "nombre" : "xenocanto",
         "PATH" : BASE / "raw_datasets" / "xenocanto" / "Occurrence.txt",
-        "PATH_SALIDA": Path('..') / "processed_datasets" / "xenocanto" / "occurrence.txt",
+        "PATH_SALIDA": BASE / "processed_datasets" / "xenocanto" / "occurrence.txt",
         "encoding" : "UTF-8",
         "separador" : ",",
         "cant" : 13471,
         "atributos_fechas": ["eventDate", "verbatimEventDate"],
-        "formato_fecha":"%Y-%m-%d"
+        "formato_fecha":"%Y-%m-%d",
+        "col_lat": "latitudeDecimal",
+        "col_lon": "longitudeDecimal",
+        "col_fecha": "eventDate"
     },
     2 : {
         "nombre" : "iNaturalist",
         "PATH" : BASE/"raw_datasets" /"inaturalist"/"observations.csv",
-        "PATH_SALIDA": Path('..') / "processed_datasets" / "iNaturalist" / "observations.csv",
+        "PATH_SALIDA": BASE / "processed_datasets" / "iNaturalist" / "observations.csv",
         "encoding" : "UTF-8",
         "separador" : ",",
         "cant" : 1229610,
         "atributos_fechas": ["eventDate","dateIdentified","modified"],
-        "formato_fecha":"%Y-%m-%dT%H:%M:%S%z"
+        "formato_fecha":"%Y-%m-%dT%H:%M:%S%z",
+        "col_lat": "decimalLatitude",
+        "col_lon": "decimalLongitude",
+        "col_fecha": "eventDate"
     },
     3 : {
         "nombre" : "IADIZA",
         "PATH" : BASE/"raw_datasets" /"iadiza"/"occurrence.txt",
-        "PATH_SALIDA": Path('..') / "processed_datasets" / "IADIZA" / "occurrence.txt",
+        "PATH_SALIDA": BASE / "processed_datasets" / "IADIZA" / "occurrence.txt",
         "encoding" : "UTF-8",
         "separador" : "\t",
         "cant" : 2365,
         "atributos_fechas": ["eventDate","dateIdentified","modified","georeferencedDate"],
-        "formato_fecha":"%Y-%m-%dT%H:%M:%S%z"
+        "formato_fecha":"%Y-%m-%dT%H:%M:%S%z",
+        "col_lat": "decimalLatitude",
+        "col_lon": "decimalLongitude",
+        "col_fecha": "eventDate"
     },
 }
 

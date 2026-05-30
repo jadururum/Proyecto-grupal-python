@@ -5,7 +5,7 @@ from constantes import DATASETS_INFO
 import pandas as pd
 import streamlit as st
 import matplotlib.pyplot as plt
-
+import os
 # Ejercicio 2. B
 def getColumnas(dataset_actual):
     """
@@ -102,28 +102,59 @@ def generar_registro_vacio(columnas):
 
 
 # Ejercicio 4.D
-def preparar_registro(estructura_A, nombre_dataset, ultimo_id):
+
+def preparar_registro(estructura_A, nombre_dataset, archivo_csv):
     """
-    Esta función prepara un nuevo registro para ser agregado a un dataset, tomando la información de la estructura A y asignándole un nuevo ID.
-    Recibe la estructura A, el nombre del dataset al que se va a agregar el registro
-    y el último ID utilizado en ese dataset. Retorna una lista con los datos del nuevo registro listos para ser escritos en el archivo CSV.
+    Prepara un nuevo registro para ser agregado a un dataset.
+    Lee el archivo CSV para encontrar el último numero de  ID y genera el nuevo.
+    Retorna una lista con los datos listos para escribir en el CSV.
     """
-    # Acceder al subdiccionario del dataset elegido
-    registro_dict = estructura_A[nombre_dataset]
 
-    nuevo_id = ultimo_id + 1
+    # Leo el archivo y consigo  el último ID del dataset correspondiente
+    with open(archivo_csv, newline='', encoding='utf-8') as f:
+        reader = csv.DictReader(f)
+        ids = [] #almaceno los ids del dataset
+        for fila in reader:
+            if nombre_dataset == "xenocanto":
+                # IDs tipo "XC999540" porque asi es el formato en xenocanto
+                if fila.get("catalogNumber"):
+                    num = int(fila["catalogNumber"].replace("XC", "")) #con el replace quito posibles prefijos que molesten
+                    ids.append(num)
+            elif nombre_dataset == "inaturalist":
+                if fila.get("id"):   #verifico si tiene columna id
+                    ids.append(int(fila["id"]))
+            elif nombre_dataset == "iadiza":
+                if fila.get("gbifID"):
+                    ids.append(int(fila["gbifID"]))
 
-    # Copiar y agregar ID
-    registro_completo = registro_dict.copy()
-    registro_completo["ID"] = nuevo_id
+        ultimo_id = max(ids) if ids else 0 #de esos ids, tomo el valor maximo para asi saber el ultimo, pq pueden estar desordenados
 
-    # obtengo las columnas de los datos de la estructura A, y las cargo junto a sus datos en una lista para agregar al csv
-    fila_csv = [] #lista donde cargare los datos a agregar en el dataset
-    columnas = list(registro_completo.keys())
-    for col in columnas:
-        fila_csv.append(registro_completo[col])
+    # Genero nuevo ID según dataset
+    if nombre_dataset == "xenocanto":
+        nuevo_id = f"XC{ultimo_id + 1}"
+    elif nombre_dataset == "inaturalist":
+        nuevo_id = ultimo_id + 1
+    elif nombre_dataset == "iadiza":
+        nuevo_id = ultimo_id + 1
+    else:
+        nuevo_id = ultimo_id + 1  # fallback genérico
+
+    # Copio estructura y agrego ID
+    registro_completo = estructura_A[nombre_dataset].copy()
+    if nombre_dataset == "xenocanto":
+        registro_completo["catalogNumber"] = nuevo_id
+    elif nombre_dataset == "inaturalist":
+        registro_completo["id"] = nuevo_id
+    elif nombre_dataset == "iadiza":
+        registro_completo["gbifID"] = nuevo_id
+    else:
+        registro_completo["ID"] = nuevo_id
+
+    # Convertir a lista para CSV
+    fila_csv = [registro_completo[col] for col in registro_completo.keys()]
 
     return fila_csv
+
 
 # Ejercicio 7.B
 def registrar_en_log(dataset_actual, operacion, cantidad, error = 0):
@@ -162,10 +193,12 @@ def configurar_sidebar():
     Muestra el selector de dataset en el sidebar
     y lo guarda en session_state.
     """
-    #   Inicializo el session_state si no existe
+    # Inicializo el session_state si no existe, ya que al abrir la página siempre está seleccionado por defecto el primer dataset.
     if "dataset_elegido" not in st.session_state:
-        st.session_state["dataset_elegido"] = list(DATASETS_INFO.keys())[0]
-    
+        primer_dataset = list(DATASETS_INFO.keys())[0]
+        st.session_state["dataset_elegido"] = primer_dataset
+        st.session_state["fecha_hora_seleccion"] = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
+
     #selector en el side bar
     dataset_elegido = st.sidebar.selectbox(
         "Elegí un dataset",
@@ -174,12 +207,9 @@ def configurar_sidebar():
     )
 
     #   Cargar y guardar en session_state
-    if dataset_elegido not in st.session_state or st.session_state["dataset_elegido"] != dataset_elegido:
-        st.session_state["df"] = cargar_dataset(dataset_elegido)
+    if dataset_elegido !=st.session_state.get("dataset_elegido"):
         st.session_state["dataset_elegido"] = dataset_elegido
         st.session_state["fecha_hora_seleccion"] = datetime.now().strftime("%d/%m/%Y %H:%M:%S") # Agregado para el ejercicio 1.C
-    elif "df" not in st.session_state:
-        st.session_state["df"] = cargar_dataset(dataset_elegido)
 
 # Parte 2- Ejercicio 1.C
 def indicador_sidebar():
@@ -189,10 +219,10 @@ def indicador_sidebar():
     st.sidebar.markdown("---") 
     st.sidebar.markdown("### Información del Dataset")
     
-    if "dataset_elegido" in st.session_state and "df" in st.session_state:
+    if "dataset_elegido" in st.session_state:
         clave = st.session_state["dataset_elegido"]
         nombre = DATASETS_INFO[clave]["nombre"]
-        cantidad_registros = len(st.session_state["df"]) 
+        cantidad_registros = DATASETS_INFO[clave]["cant"]
         fecha_hora = st.session_state.get("fecha_hora_seleccion", "Fecha no disponible")
         
         st.sidebar.write(f"**Nombre del dataset:** {nombre}")
@@ -202,25 +232,16 @@ def indicador_sidebar():
 # Parte 2- Ejercicio 2.A
 def busqueda_por_texto_libre(dataset, columna, texto):
     """
-    Busca coincidencias de un texto dentro de una columna específica del dataset.
-    Returna una lista con los registros que coincidan.
+    Busca coincidencias de un texto dentro de una columna específica de un DataFrame de Pandas.
+    Retorna un DataFrame filtrado con los resultados.
     """
-    resultados = [] # Declaro una lista vacía.
-
     busqueda_lower = texto.lower().strip() # Transformamos todo a minúscula para que cumpla con ser case-insensitive.
 
-    with open(dataset["PATH"], "r", encoding=dataset["encoding"]) as dataset:
-        lector = csv.DictReader(dataset)
-
-        for fila in lector:
-            valor_columna = str(fila.get(columna,"")).lower()
-
-            if busqueda_lower in valor_columna:
-                resultados.append(fila)
+    resultados = dataset[dataset[columna].astype(str).str.contains(busqueda_lower, case=False, na=False)]
  
     return resultados
 
-# Funcion usada para el ejercicio 2B de la segunda parte
+
 def filtrar_dataframe(df, filtros):
     """Esta funcion recibe un dataframe y un diccionario con los filtros a usar para dicho dataframe, y retorna uno nuevo con solo los registros que cumplan con dichos filtros"""
     
@@ -274,136 +295,130 @@ def filtrar_dataframe(df, filtros):
 
     return df_filtrado
 
+def preparar_datos_completitud(dataset_actual):
+    """
+    Calcula el porcentaje de completitud(valores no nulos) por columna para un dataset.
+    """
+    # Llamamos a la función 2F
+    from src.exploracion_de_datos import procentaje_columnas
+    dict_nulos = procentaje_columnas(dataset_actual)
+    
+    # Transformamos ya que queremos completitud
+    datos_completitud = {col: (100.0 - val) for col, val in dict_nulos.items()}
+    
+    # Creamos el DataFrame
+    df = pd.DataFrame(list(datos_completitud.items()), columns=['Columna', 'Completitud'])
+    
+    # Ordenamos de mayor a menor completitud
+    df = df.sort_values(by='Completitud', ascending=True)
+    
+    return df
+
+def generar_grafico_completitud(df, clave):
+    """
+    Genera el gráfico de completitud.
+    """
+    df_filtrado = df[df['Completitud'] > 0]
+
+    if df_filtrado.empty:
+        df_filtrado = df
+
+    fig, ax = plt.subplots(figsize=(10,12))
+    # Gráfico de barras horizontales
+    ax.barh(df_filtrado['Columna'], df_filtrado['Completitud'], color='green')
+    
+    ax.set_ylim(-0.5, len(df_filtrado) - 0.5)
+
+    ax.set_title("Completitud de columnas (%)")
+    ax.set_xlabel("Porcentaje de completitud")
+    
+    plt.tight_layout()
+    
+    return fig # Devolvemos la figura lista
+
+#Las funciones siguientes se usan para el ej 3.E de la parte 2
+
 def obtener_datasets(carpeta_principal):
+    """Esta funcion recibe la informacion de donde buscar datasets y retorna un diccionario 
+    con informacion de todos los dataset que encontro dentro de esa carpeta y sus subcarpetas
+    """
     datasets = []
     carpeta_principal = Path(carpeta_principal)
 
-    # Recorrer carpetas
+    #recorro las carpetas
     for carpeta in carpeta_principal.iterdir():
-
+        #si tengo un dataset adentro lo agrego a la lista
         if carpeta.is_dir():
 
-            archivos = list(carpeta.glob("*.csv"))
-            archivos += list(carpeta.glob("*.txt"))
+            archivos = list(carpeta.rglob("*.csv"))
+            archivos += list(carpeta.rglob("*.txt"))
 
+            #si mi lista no esta vacia, agrego la info de los dataset a un diccionario
             if archivos:
-
-                datasets.append({
-                    "nombre": carpeta.name,
-                    "archivo": archivos[0]
-                })
-
+                datasets.append({"nombre": carpeta.name,"archivo": archivos[0]})
+    #retorno el diccionario con info de los dataset que encontre
     return datasets
 
 
-def leer_dataset(ruta_archivo):
+def leer_dataset(info_dataset):
+    """Esta funcion recibe la informacion sobre un dataset encontrado, lo lee y normaliza sus columnas
+    retorna un dataframe en base a dicho dataset, con sus columnas normalizadas
+    """
+    ruta = info_dataset["PATH_SALIDA"]
+    separador = info_dataset["separador"]
+    encoding = info_dataset["encoding"]
 
-    # CSV
-    if ruta_archivo.suffix == ".csv":
-
-        df = pd.read_csv(ruta_archivo)
-
-    # TXT
-    elif ruta_archivo.suffix == ".txt":
-
-        df = pd.read_csv(
-            ruta_archivo,
-            sep=","
-        )
-
-    else:
-        raise ValueError(
-            "Formato no soportado"
-        )
+    df = pd.read_csv(ruta,sep=separador,encoding=encoding)
 
     # Normalizar columnas
-    df.columns = df.columns.str.upper()
+    df.columns = (df.columns.str.strip().str.upper())
 
     return df
 
-
-def calcular_metricas(df):
+def calcular_metricas(df, info_dataset):
+    """Esta funcion calcula las metricas (porcentajes) de cada dataset y retorna un diccionario con esas metricas
+    Recibe un dataframe normalizado, y la informacion de dicho dataset para poder procesarlo"""
     total_registros = len(df)
-    # Coordenadas válidas
-    coord_validas = (
-        df["LATITUD"].notna() &
-        df["LONGITUD"].notna()
-    ).mean() * 100
 
-    # Fechas válidas
-    fechas_validas = pd.to_datetime(
-        df["FECHA"],
-        errors="coerce"
-    ).notna().mean() * 100
+    #normalizo la informacion
+    col_lat = info_dataset["col_lat"].upper()
+    col_lon = info_dataset["col_lon"].upper()
+    col_fecha = info_dataset["col_fecha"].upper()
 
-    # Campos completos
-    campos_completos = (
-        df.notna().mean().mean()
-    ) * 100
+    #calculo las coordenadas validas
+    coord_validas = (df[col_lat].notna() &df[col_lon].notna()).mean() * 100
 
+    #calculo las fechas validas
+    fechas_validas = pd.to_datetime(df[col_fecha],errors="coerce", utc=True).notna().mean() * 100
+    #calculo los campos completos
+    campos_completos = (df.notna().mean().mean()) * 100
+
+    #retorno el diccionario de informacion
     return {
-
-        "Registros":
-            total_registros,
-
-        "Coord válidas":
-            round(coord_validas, 2),
-
-        "Fecha válida":
-            round(fechas_validas, 2),
-
-        "Campos completos":
-            round(campos_completos, 2)
+    "registros": total_registros,
+    "coord_validas": round(coord_validas, 2),
+    "fecha_valida": round(fechas_validas, 2),
+    "campos_completos": round(campos_completos, 2)
     }
 
 
 def crear_grafico(df_resumen):
+    """Esta funcion crea un grafico en base a un dataframe de resumen para poder comparar las metricas de varios datasets"""
 
-    fig, ax = plt.subplots(
-        figsize=(10, 5)
-    )
-
+    fig, ax = plt.subplots(figsize=(10, 5))
     x = range(len(df_resumen))
 
-    ax.bar(
-        x,
-        df_resumen["Coord válidas"],
-        width=0.25,
-        label="Coord válidas"
-    )
-
-    ax.bar(
-        [i + 0.25 for i in x],
-        df_resumen["Fecha válida"],
-        width=0.25,
-        label="Fecha válida"
-    )
-
-    ax.bar(
-        [i + 0.50 for i in x],
-        df_resumen["Campos completos"],
-        width=0.25,
-        label="Campos completos"
-    )
-
-    ax.set_xticks(
-        [i + 0.25 for i in x]
-    )
-
-    ax.set_xticklabels(
-        df_resumen["Dataset"]
-    )
-
+    ax.bar(x,df_resumen["coord_validas"],width=0.25,label="Coord válidas")
+    ax.bar([i + 0.25 for i in x],df_resumen["fecha_valida"],width=0.25,label="Fechas válidas")
+    ax.bar([i + 0.50 for i in x],df_resumen["campos_completos"],width=0.25,label="Campos completos")
+    ax.set_xticks([i + 0.25 for i in x])
+    ax.set_xticklabels(df_resumen["dataset"])
     ax.set_ylabel("Porcentaje")
-
-    ax.set_title(
-        "Comparación de datasets"
-    )
-
+    ax.set_title("Comparación de datasets")
     ax.legend()
-
     ax.grid(axis="y")
-
     plt.tight_layout()
 
     return fig
+
+#Aca terminan las funciones del ejercicio 3. E
