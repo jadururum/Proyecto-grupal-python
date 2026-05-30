@@ -114,7 +114,7 @@ if clave_dataset:
         # Obtenemos los datos procesados
     df_completitud = preparar_datos_completitud(config_dataset) 
         # Generamos el gráfico
-    fig = generar_grafico_completitud(df_completitud, clave_dataset)   
+    fig = generar_grafico_completitud(df_completitud)   
         # Lo mostramos
     st.pyplot(fig) 
     # Mostrar la tabla (Para ver con detalle los datos)

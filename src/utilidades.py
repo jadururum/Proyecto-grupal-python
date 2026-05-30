@@ -314,7 +314,7 @@ def preparar_datos_completitud(dataset_actual):
     
     return df
 
-def generar_grafico_completitud(df, clave):
+def generar_grafico_completitud(df):
     """
     Genera el gráfico de completitud.
     """
@@ -461,3 +461,47 @@ def eliminar_por_condicion(df,columna,operador,valor):
     df_resultado = df[~filtro]
 
     return preview, df_resultado
+
+def obtener_info_datasets():
+    datos_tabla = []
+    
+    for clave, info in DATASETS_INFO.items():
+        # Obtengo las rutas
+        ruta = info.get("PATH") 
+        ruta_procesado = info.get("PATH_SALIDA")
+        
+        try:
+            # Sacamos los datos del original
+            datos = ruta.stat()
+            # Obtenemos el tamaño y lo convertimos a MB
+            en_bytes = datos.st_size
+            en_mb = round(en_bytes / (1024 * 1024), 2) 
+            
+            # Verificamos si existe el procesado para sacar su fecha de modificación
+            if ruta_procesado.exists():
+                # Si el procesado existe, obtenemos su fecha de modificación y el nuevo tamaño
+                datos_procesados = ruta_procesado.stat()
+                en_bytes_procesados = datos_procesados.st_size
+                en_mb = round(en_bytes_procesados / (1024 * 1024), 2)
+                timestamp = datos_procesados.st_mtime
+                fecha_mod = datetime.fromtimestamp(timestamp).strftime('%d/%m/%Y %H:%M:%S')
+            else:
+                # Si no existe el procesado, indicamos que no se han realizado modificaciones
+                fecha_mod = "Sin modificaciones"
+
+            # Agregamos la información a la lista para la tabla
+            datos_tabla.append({
+                "Nombre": info.get("nombre", "Desconocido"),
+                "Tamaño (MB)": en_mb,
+                "Última Modificación": fecha_mod
+            })
+            
+        except FileNotFoundError:
+            # Si el archivo original no se encuentra, agregamos una fila indicando el error
+            datos_tabla.append({
+                "Nombre": info.get("nombre", "Desconocido"),
+                "Tamaño (MB)": "Archivo original no encontrado",
+                "Última Modificación": "-"
+            })
+            
+    return pd.DataFrame(datos_tabla)
