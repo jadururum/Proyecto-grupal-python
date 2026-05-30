@@ -422,3 +422,42 @@ def crear_grafico(df_resumen):
     return fig
 
 #Aca terminan las funciones del ejercicio 3. E
+
+#Funciones de eliminacion para el ejercicio 4. D
+def eliminar_por_id(df, columna_id, valor):
+    """Esta funcion eiminina todos los registros que se encuentren filtrando por un id dado de una columna dada, retorna una preview con todos los registros encontrados, y un dataset sin dichos registros """
+    
+    filtro = df[columna_id] == valor
+    preview = df[filtro]
+    df_resultado = df[~filtro]
+
+    return preview, df_resultado
+
+
+def eliminar_por_valores(df,columna,valores):
+    """Esta funcion eiminina todos los registros que se encuentren filtrando por varios id dados de una columna dada, retorna una preview con todos los registros encontrados, y un dataset sin dichos registros """
+
+    filtro = df[columna].isin(valores)
+    preview = df[filtro]
+    df_resultado = df[~filtro]
+
+    return preview, df_resultado
+
+
+def eliminar_por_condicion(df,columna,operador,valor):
+    """Esta funcion eiminina todos los registros que cumplan cierta condicion, de una columna dada, retorna una preview con todos los registros encontrados, y un dataset sin dichos registros """
+    #diccionario de operadores para usar facilmente
+    operadores = {
+        "==": df[columna] == valor,
+        "!=": df[columna] != valor,
+        ">": df[columna] > valor,
+        ">=": df[columna] >= valor,
+        "<": df[columna] < valor,
+        "<=": df[columna] <= valor
+    }
+
+    filtro = operadores[operador]
+    preview = df[filtro]
+    df_resultado = df[~filtro]
+
+    return preview, df_resultado
