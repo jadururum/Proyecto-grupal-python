@@ -81,12 +81,17 @@ def coordenadas_en_rango(lat, lon):
         si lo estan retornara  un texto indicando el estado, el cual lo usare en la funcion
         3H para cargarlo en el diccionario"""
 
-    if not (LAT_MIN <= lat <= LAT_MAX):
-        return  "Latitud fuera de rango"
-    elif not (LON_MIN <= lon <= LON_MAX):
-        return  "Longitud fuera de rango"
-    else:
-        return "Latitud y Longitud entre los rangos adecuados"
+    try:
+        lat_num = float(lat)
+        lon_num = float(lon)
+        if not (LAT_MIN <= lat_num <= LAT_MAX):
+            return  True, "Latitud fuera de rango"
+        elif not (LON_MIN <= lon_num <= LON_MAX):
+            return True, "Longitud fuera de rango"
+        else:
+            return True, "Latitud y Longitud entre los rangos adecuados"
+    except (ValueError, TypeError):
+        return False, "Error: el valor ingresado no es de tipo numerico."
 
 
 def validad_latitud(valor_latitud):
@@ -206,6 +211,8 @@ def validacion_de_cambios(dataset_actual, fila, cambios):
             es_valido, error = validar_incertidumbre_metros(nuevo_valor)
         elif columna == "countryCode":
             es_valido, error = validar_country_code_registro(nuevo_valor)
+        else:
+            continue
 
         if not es_valido: 
             return False, error
