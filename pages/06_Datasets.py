@@ -1,6 +1,7 @@
 import streamlit as st
 from src.utilidades import configurar_sidebar, indicador_sidebar, cargar_dataset, obtener_info_datasets
 from constantes import DATASETS_INFO
+from pathlib import Path
 # Configuración inicial del sidebar
 configurar_sidebar()
 indicador_sidebar()
@@ -37,3 +38,27 @@ if dataset_elegido:
     st.markdown("**Porcentaje de valores nulos por columna:**")
     porcentaje_nulos = df.isnull().mean() * 100
     st.table(porcentaje_nulos)
+
+#ejercicio 5D
+# Carpeta donde están los archivos de documentación
+DOCS_PATH = Path("documentation")
+
+st.subheader("Documentación en formato Markdown")
+
+# muestro  todos los archivos .md disponibles
+archivos_md = list(DOCS_PATH.glob("*.md"))
+#si hay archivos md
+if archivos_md:
+    # Selector para elegir un archivo
+    archivo_elegido = st.selectbox(
+        "Seleccionar documento",
+        archivos_md
+    )
+
+    # muestro el contenido del archivo elegido
+    if archivo_elegido:
+        with open(archivo_elegido, "r", encoding="utf-8") as f:
+            contenido = f.read()
+        st.markdown(contenido)
+else:
+    st.warning("No se encontraron archivos Markdown en la carpeta documentation.")
