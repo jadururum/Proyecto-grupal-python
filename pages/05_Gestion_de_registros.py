@@ -9,7 +9,7 @@ configurar_sidebar()
 indicador_sidebar()
 
 st.header("Gestión de registros")
-
+#4A
 # Obtengo el dataset elegido
 clave_dataset = st.session_state.get("dataset_elegido")
 
