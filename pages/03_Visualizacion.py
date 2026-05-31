@@ -1,6 +1,6 @@
 import streamlit as st
 from pathlib import Path
-from src.utilidades import configurar_sidebar, indicador_sidebar,cargar_dataset, generar_grafico_completitud, preparar_datos_completitud, obtener_datasets, leer_dataset, calcular_metricas, crear_grafico
+from src.utilidades import configurar_sidebar, indicador_sidebar,cargar_dataset, obtener_datasets, leer_dataset, calcular_metricas, crear_grafico
 import matplotlib.pyplot as plt
 from constantes import DATASETS_INFO
 import pandas as pd
