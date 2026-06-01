@@ -2,6 +2,7 @@ import streamlit as st
 import csv
 from pathlib import Path
 from src.utilidades import configurar_sidebar, indicador_sidebar
+import pandas as pd
 
 configurar_sidebar()
 
@@ -13,14 +14,38 @@ st.subheader("")
 logs_path = Path() /"logs"/"operations.log"
 #uso un expander para que no estén siempre visibles los logs
 with st.expander("Ver Logs", expanded=True):
-    #abro el archivo de logs
-    with open(logs_path, "r", encoding=("UTF-8")) as f:
-     csv_reader = csv.reader(f, delimiter=("|"))
-     #guardo todo en una variable data
-     data = [[cell.strip() for cell in row] for row in csv_reader]
-     #defino los encabezados
-    headers = ["Fecha y Hora", "Dataset", "Acción", "Registros", "Estado"]
-    #inserto los encabezados en la posición inicial (índice 0)
-    data.insert(0, headers)
-    #muestro los logs en una tabla
-    st.table(data)
+    
+    #   4E 
+    #   Convertir el log a dataframe
+    df_logs = pd.read_csv(logs_path, sep ="|", names=["Fecha y Hora", "Dataset", "Acción", "Registros", "Estado"], encoding="utf-8")
+    
+        #Limpiar espacios
+    df_logs = df_logs.apply(lambda x: x.str.strip() if x.dtype == "object" else x)
+    #   FILTROS
+    
+    df_filtrado = df_logs.copy()
+    
+    operaciones =["Todas"] + df_logs["Acción"].unique().tolist()
+    filtro_operacion = st.selectbox("Filtrar por operacion: ",options=operaciones)
+    
+    fechas = st.date_input("Rango de fechas: ", value=[], key="fechas")
+    if len(fechas) == 2:
+        fecha_desde, fecha_hasta = fechas
+        df_filtrado = df_filtrado[
+            (df_filtrado["Fecha y Hora"] >= str(fecha_desde)) &
+            (df_filtrado["Fecha y Hora"] <= str(fecha_hasta))
+        ]
+        
+    if filtro_operacion != "Todas":
+        df_filtrado = df_filtrado[df_filtrado["Acción"] == filtro_operacion]
+    
+    
+        
+    st.dataframe(df_filtrado)
+    
+    #   metricas
+    col1, col2, col3, col4 = st.columns(4)
+    col2.metric("Inserciones", len(df_logs[df_logs["Acción"] == "INSERT"]))
+    col3.metric("Actualizaciones", len(df_logs[df_logs["Acción"] == "UPDATE"]))
+    col4.metric("Eliminaciones", len(df_logs[df_logs["Acción"] == "DELETE"]))
+    col1.metric("Errores", len(df_logs[df_logs["Acción"] == "ERROR"]))
