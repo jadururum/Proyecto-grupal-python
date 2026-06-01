@@ -35,19 +35,18 @@ if clave_dataset:
     if st.button("Buscar coincidencias"):
             if texto_ingresado:
                 resultados = busqueda_por_texto_libre(df_result, columna_elegida, texto_ingresado)
+                if not resultados.empty:
+                    st.success(f"Se encontraron {len(resultados)} coincidencias.")
+                else:
+                    # Si no se encontraron coincidencias, muestro un mensaje.
+                    st.info("No se encontraron registros que coincidan con tu búsqueda.")              
             else:
+                 # Si no se ha ingresado ningún texto, muestro una advertencia.
                 st.warning("Por favor, ingresa un valor para buscar.")
-            # Muestro un mensaje con la cantidad de coincidencias encontradas
-            if not resultados.empty:
-                st.success(f"Se encontraron {len(resultados)} coincidencias.")
-            # Si no se ha ingresado ningún texto, muestro una advertencia.
-            else:
-                # Si no se encontraron coincidencias, muestro un mensaje.
-                st.info("No se encontraron registros que coincidan con tu búsqueda.")
-
+    
 else:
     # Si no se ha seleccionado ningún dataset, muestro un mensaje de advertencia.
-    st.warning(" Por favor, selecciona un dataset en el menú lateral.")
+    st.warning(" Por favor, selecciona un datn el menú lateral.")
 
 #Ejercicio 2C
 #lista con los filtros seleccionados
@@ -113,12 +112,12 @@ if not desactivar:
     st.write(f"Cantidad de registros encontrados: {len(df_filtrado)}") #muestro la cantidad de registros que contiene el dataset filtrado
     df_mostrar = df_filtrado[columnas_relevantes] #guardo en una variable los datos que contienen esas columnas dentro del dataset
     st.dataframe(df_mostrar, use_container_width=True) #muestro el dataset con las columnas de interes en la pagina, de forma interactiva
+    # Acceso al detalle
     registro_id = st.selectbox("Selecciona un índice", df_mostrar.index) #se le muestra al usuario los indices de los registros del dataset, y el usuario selecciona el que quiere visualizar.
     if registro_id:
         st.write(df_mostrar.loc[registro_id]) #muestra en la pagina, el  registro seleccionado del dataset
 else:
-    st.info("No se encontraron registros que coincidan con tu búsqueda o no has ingresado ningún texto para buscar.")
-# Acceso al detalle
+    st.dataframe()
 
 #Ejercicio 2.D
 st.subheader("Exportar resultados de la búsqueda") #agrego un subtitulo
@@ -156,3 +155,7 @@ if not desactivar:
     st.write(f"Cantidad de observadores que aportaron sus hallazgos: {observadores}")
 else:
     st.info("Ingrese criterios de búsqueda para generar un resumen estadístico.")
+
+if st.button("Ver Ficha", disabled= desactivar):
+    st.session_state["ocurrencias"] = df_mostrar.to_dict(orient="records")
+    st.switch_page("pages/07_Ficha_de_datos.py")
