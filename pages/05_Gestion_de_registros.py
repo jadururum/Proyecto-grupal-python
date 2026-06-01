@@ -1,10 +1,11 @@
 import streamlit as st
-from src.utilidades import configurar_sidebar, indicador_sidebar, cargar_dataset, leer_dataset, eliminar_por_valores, eliminar_por_condicion, eliminar_por_id
+from src.utilidades import configurar_sidebar, indicador_sidebar, cargar_dataset, leer_dataset, eliminar_por_valores, eliminar_por_condicion, eliminar_por_id, mostrar_sidebar
 from src.validaciones_individuales import validar_registro, validacion_de_cambios
 from src.gestion_de_registros import insertar_registro, actualizar_multiples_campos
 from constantes import DATASETS_INFO
 
 # Configuración inicial del sidebar
+mostrar_sidebar()
 configurar_sidebar()
 indicador_sidebar()
 

@@ -1,12 +1,12 @@
 import streamlit as st
 import csv
 from pathlib import Path
-from src.utilidades import configurar_sidebar, indicador_sidebar
+from src.utilidades import configurar_sidebar, indicador_sidebar, mostrar_sidebar
 import pandas as pd
 from constantes import DATASETS_INFO
 
+mostrar_sidebar()
 configurar_sidebar()
-
 indicador_sidebar()
 
 #Esta es la pagina de Estado

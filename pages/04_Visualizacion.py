@@ -1,11 +1,12 @@
 import streamlit as st
 from pathlib import Path
-from src.utilidades import configurar_sidebar, indicador_sidebar,cargar_dataset, obtener_datasets, leer_dataset, calcular_metricas, crear_grafico
+from src.utilidades import configurar_sidebar, indicador_sidebar,cargar_dataset, obtener_datasets, leer_dataset, calcular_metricas, crear_grafico, mostrar_sidebar
 import matplotlib.pyplot as plt
 from constantes import DATASETS_INFO
 import pandas as pd
-configurar_sidebar()
 
+mostrar_sidebar()
+configurar_sidebar()
 indicador_sidebar()
 
 st.header("Visualización")

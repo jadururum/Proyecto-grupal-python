@@ -2,10 +2,10 @@ import streamlit as st
 import pandas as pd
 import csv 
 from constantes import DATASETS_INFO
-from src.utilidades import obtener_fecha_y_hora_actual, configurar_sidebar, indicador_sidebar, busqueda_por_texto_libre, filtrar_dataframe, cargar_dataset
+from src.utilidades import obtener_fecha_y_hora_actual, configurar_sidebar, indicador_sidebar, busqueda_por_texto_libre, filtrar_dataframe, cargar_dataset, mostrar_sidebar
 
+mostrar_sidebar()
 configurar_sidebar()
-
 indicador_sidebar()
 
 #Esta es la pagina de Busqueda 
@@ -115,7 +115,8 @@ if not desactivar:
     # Acceso al detalle
     registro_id = st.selectbox("Selecciona un índice", df_mostrar.index) #se le muestra al usuario los indices de los registros del dataset, y el usuario selecciona el que quiere visualizar.
     if registro_id:
-        st.write(df_mostrar.loc[registro_id]) #muestra en la pagina, el  registro seleccionado del dataset
+        detalle_registro= df_mostrar.loc[registro_id]
+        st.write(detalle_registro) #muestra en la pagina, el  registro seleccionado del dataset
 else:
     st.dataframe()
 
@@ -157,5 +158,5 @@ else:
     st.info("Ingrese criterios de búsqueda para generar un resumen estadístico.")
 
 if st.button("Ver Ficha", disabled= desactivar):
-    st.session_state["ocurrencias"] = df_mostrar.to_dict(orient="records")
+    st.session_state["ocurrencia"] = detalle_registro
     st.switch_page("pages/07_Ficha_de_datos.py")

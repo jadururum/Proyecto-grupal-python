@@ -1,8 +1,9 @@
 import streamlit as st
-from src.utilidades import configurar_sidebar, indicador_sidebar, cargar_dataset, obtener_info_datasets
+from src.utilidades import configurar_sidebar, indicador_sidebar, cargar_dataset, obtener_info_datasets, mostrar_sidebar
 from constantes import DATASETS_INFO
 from pathlib import Path
 # Configuración inicial del sidebar
+mostrar_sidebar()
 configurar_sidebar()
 indicador_sidebar()
 
