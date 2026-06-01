@@ -3,6 +3,7 @@ import csv
 from pathlib import Path
 from src.utilidades import configurar_sidebar, indicador_sidebar
 import pandas as pd
+from constantes import DATASETS_INFO
 
 configurar_sidebar()
 
@@ -12,17 +13,19 @@ indicador_sidebar()
 st.header('Estado del Sistema')
 st.subheader("")
 logs_path = Path() /"logs"/"operations.log"
-#uso un expander para que no estén siempre visibles los logs
-with st.expander("Ver Logs", expanded=True):
+
+key_actual = st.session_state.get("dataset_elegido")
+nombre_actual = DATASETS_INFO[key_actual]["nombre"]
+
+with st.expander("Ver Logs", expanded=True): #uso un expander para que no estén siempre visibles los logs
     
     #   4E 
     #   Convertir el log a dataframe
     df_logs = pd.read_csv(logs_path, sep ="|", names=["Fecha y Hora", "Dataset", "Acción", "Registros", "Estado"], encoding="utf-8")
     
-        #Limpiar espacios
-    df_logs = df_logs.apply(lambda x: x.str.strip() if x.dtype == "object" else x)
-    #   FILTROS
     
+    df_logs = df_logs.apply(lambda x: x.str.strip() if x.dtype == "object" else x)
+    df_logs = df_logs[df_logs["Dataset"] == nombre_actual]
     df_filtrado = df_logs.copy()
     
     operaciones =["Todas"] + df_logs["Acción"].unique().tolist()
@@ -39,11 +42,9 @@ with st.expander("Ver Logs", expanded=True):
     if filtro_operacion != "Todas":
         df_filtrado = df_filtrado[df_filtrado["Acción"] == filtro_operacion]
     
-    
-        
     st.dataframe(df_filtrado)
     
-    #   metricas
+     #   metricas
     col1, col2, col3, col4 = st.columns(4)
     col2.metric("Inserciones", len(df_logs[df_logs["Acción"] == "INSERT"]))
     col3.metric("Actualizaciones", len(df_logs[df_logs["Acción"] == "UPDATE"]))
