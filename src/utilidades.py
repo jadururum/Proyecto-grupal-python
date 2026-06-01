@@ -473,10 +473,10 @@ def mostrar_sidebar():
     La página de ficha de datos no se incluye para ocultarla del menú.
     """
     #Ejercicio 6.A (Agrego el paginado)
-    st.sidebar.page_link("pages/00_Iniciar.py", label="Inicio")
-    st.sidebar.page_link("pages/01_Estado.py", label="Estado")
-    st.sidebar.page_link("pages/02_Busqueda.py", label="Búsqueda")
-    st.sidebar.page_link("pages/03_Visualizacion.py", label="Visualización")
+    st.sidebar.page_link("pages/01_Inicio.py", label="Inicio")
+    st.sidebar.page_link("pages/02_Estado.py", label="Estado")
+    st.sidebar.page_link("pages/03_Busqueda.py", label="Búsqueda")
+    st.sidebar.page_link("pages/04_Visualizacion.py", label="Visualización")
     st.sidebar.page_link("pages/05_Gestion_de_registros.py", label="Gestión de registros")
     st.sidebar.page_link("pages/06_Datasets.py", label="Datasets")
     st.sidebar.divider()
