@@ -11,4 +11,4 @@ st.header("Ficha de datos")
 ocurrencia = st.session_state.get("ocurrencia")
 
 if st.button("Ir a Búsqueda"):
-    st.switch_page("pages/02_Busqueda.py")
+    st.switch_page("pages/03_Busqueda.py")

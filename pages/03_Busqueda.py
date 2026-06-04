@@ -27,24 +27,29 @@ if clave_dataset:
     columna_elegida = st.selectbox("Selecciona la columna donde buscar:", columnas)
     texto_ingresado = st.text_input("Ingresa el valor a buscar: ")
 
-    resultados = pd.DataFrame()
-
+    if texto_ingresado:
+        resultados = busqueda_por_texto_libre(df_result, columna_elegida, texto_ingresado)
+    else:
+        resultados = pd.DataFrame() # Si no se ha ingresado ningún texto, mantenemos el dataframe de resultados vacío para evitar errores en los siguientes bloques de código.
+    
     if st.button("Buscar coincidencias"):
-            if not texto_ingresado:
-                # Si no se ha ingresado ningún texto, muestro una advertencia.
-                st.warning("Por favor, ingresa un valor para buscar.")
-            else:   
+            if texto_ingresado:
                 resultados = busqueda_por_texto_libre(df_result, columna_elegida, texto_ingresado)
-                if resultados.empty:
-                     # Si no se encontraron coincidencias, muestro un mensaje.
-                    st.info("No se encontraron registros que coincidan con tu búsqueda.")                           
-                else:
+                if not resultados.empty:
                     st.success(f"Se encontraron {len(resultados)} coincidencias.")
-                
+                else:
+                    # Si no se encontraron coincidencias, muestro un mensaje.
+                    st.info("No se encontraron registros que coincidan con tu búsqueda.")              
+            else:
+                 # Si no se ha ingresado ningún texto, muestro una advertencia.
+                st.warning("Por favor, ingresa un valor para buscar.")
     
 else:
     # Si no se ha seleccionado ningún dataset, muestro un mensaje de advertencia.
     st.warning(" Por favor, selecciona un datn el menú lateral.")
+
+                
+
 
 #Ejercicio 2C
 #lista con los filtros seleccionados
