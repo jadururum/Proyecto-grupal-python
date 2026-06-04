@@ -3,33 +3,71 @@ import pandas as pd
 from src.utilidades import configurar_sidebar, indicador_sidebar, mostrar_sidebar
 import folium
 from streamlit_folium import st_folium
+import matplotlib.pyplot as plt
+import matplotlib.colors as mcolors
 
 mostrar_sidebar()
 configurar_sidebar()
 indicador_sidebar()
 
+# mover funcion
+def detectar_coordenadas(df):
+    col_lat = "decimalLatitude" if "decimalLatitude" in df.columns else "latitudeDecimal"
+    col_lon = "decimalLongitude" if "decimalLongitude" in df.columns else "longitudeDecimal"
+    return col_lat, col_lon
+
+
 st.header("📝Ficha de datos")
 
-ocurrencia = st.session_state.get("ocurrencia")
+ocurrencia = st.session_state.get("ocurrencia") 
 
 if st.button("Ir a Búsqueda"):
-    st.switch_page("pages/02_Busqueda.py")
+    st.switch_page("pages/03_Busqueda.py")
 
-df = st.session_state.get("resultados_mapa") # obtengo el dataset filtrado de la variable de sesión
+df = st.session_state.get("resultados_mapa")
+
 if df is not None and not df.empty:
-    df_valido = df.dropna(subset=["decimalLatitude", "decimalLongitude "]) # elimino filas con coordenadas faltantes
-    excluidos = len(df) - len(df_valido) # cuento cuántas filas fueron excluidas
     
-    criterios = st.selectbox("Colorear por: ",["scientificName", "countryCode"])
+    # Selector de criterio
+    columnas_posibles = ["scientificName", "countryCode", "country", "stateProvince", "family"]
+    opciones_color = [col for col in columnas_posibles if col in df.columns]
+    criterios = st.selectbox("Colorear puntos según:", opciones_color)
     
-    mapa = folium.Map(location=[-34, -64], zoom_start=4) # creo el mapa centrado en Sudamérica
+    col_lat, col_lon = detectar_coordenadas(df)
+    
+    # Filtro de coordenadas inválidas
+    df_valido = df.dropna(subset=[col_lat, col_lon])
+    excluidos = len(df) - len(df_valido)
+    
+    
+    valores_unicos = df_valido[criterios].dropna().unique()
+    colores_mapa = plt.cm.get_cmap("tab50", len(valores_unicos))
+    mapa_colores = {}
+    for i, valor in enumerate(valores_unicos):
+        color_hex = mcolors.to_hex(colores_mapa(i))
+        mapa_colores[valor] = color_hex
+    
+    with st.expander("Mostrar nombres"):
+        for valor, color in mapa_colores.items():
+            st.markdown(f'<span style="color:{color}">⬤</span> {valor}',unsafe_allow_html=True)
+    
+    mapa = folium.Map(location=[-34, -64], zoom_start=4)
     
     for _, fila in df_valido.iterrows():
+        valor = str(fila[criterios])
+        color_fila = mapa_colores.get(valor, "#FF0000")
         folium.CircleMarker(
-            location=[fila["decimalLatitude"], fila["decimalLongitude "]],
+            location=[fila[col_lat], fila[col_lon]],
             radius=5,
-            popup = str(fila[criterios])
+            color=color_fila,
+            fill_color=color_fila,
+            fill_opacity=0.7,
+            popup=valor
         ).add_to(mapa)
-        
+    
     st_folium(mapa, width=700)
-    st.write(f"Se han excluido {excluidos} registros sin coordenadas válidas.")
+    
+    if excluidos > 0:
+        st.warning(f"Se excluyeron {excluidos} registros sin coordenadas válidas.")
+    
+   
