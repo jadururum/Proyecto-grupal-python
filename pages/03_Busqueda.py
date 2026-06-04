@@ -162,4 +162,5 @@ else:
 
 if st.button("Ver Ficha", disabled= desactivar):
     st.session_state["ocurrencia"] = detalle_registro
+    st.session_state["resultados_mapa"] = df_filtrado # guardo el dataset filtrado en una variable de sesión para mostrarlo en la página de mapa
     st.switch_page("pages/07_Ficha_de_datos.py")
