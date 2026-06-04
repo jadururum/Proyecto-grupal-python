@@ -10,12 +10,20 @@ mostrar_sidebar()
 configurar_sidebar()
 indicador_sidebar()
 
-# mover funcion
+# mover funciones
 def detectar_coordenadas(df):
     col_lat = "decimalLatitude" if "decimalLatitude" in df.columns else "latitudeDecimal"
     col_lon = "decimalLongitude" if "decimalLongitude" in df.columns else "longitudeDecimal"
     return col_lat, col_lon
 
+def generar_mapa_colores(df_valido, criterios):
+    valores_unicos = df_valido[criterios].dropna().unique()
+    colores_mapa = plt.cm.get_cmap("tab20", len(valores_unicos))
+    mapa_colores = {}
+    for i, valor in enumerate(valores_unicos):
+        color_hex = mcolors.to_hex(colores_mapa(i))
+        mapa_colores[valor] = color_hex
+    return mapa_colores
 
 st.header("📝Ficha de datos")
 
@@ -38,15 +46,9 @@ if df is not None and not df.empty:
     # Filtro de coordenadas inválidas
     df_valido = df.dropna(subset=[col_lat, col_lon])
     excluidos = len(df) - len(df_valido)
-    
-    
-    valores_unicos = df_valido[criterios].dropna().unique()
-    colores_mapa = plt.cm.get_cmap("tab50", len(valores_unicos))
-    mapa_colores = {}
-    for i, valor in enumerate(valores_unicos):
-        color_hex = mcolors.to_hex(colores_mapa(i))
-        mapa_colores[valor] = color_hex
-    
+        
+    mapa_colores = generar_mapa_colores(df_valido, criterios)
+        
     with st.expander("Mostrar nombres"):
         for valor, color in mapa_colores.items():
             st.markdown(f'<span style="color:{color}">⬤</span> {valor}',unsafe_allow_html=True)
