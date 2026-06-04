@@ -115,13 +115,10 @@ if clave_dataset:
 else:
     st.warning("Por favor, selecciona un dataset en el menú lateral")
 
-#Eliminacion de registros, ej 4.C
+#Eliminacion de registros, ej 4.D
 st.title("Eliminación de registros")
 
-    #primero pregunto qué dataset se quiere usar
-dataset_nombre = st.selectbox("Seleccionar dataset",list(DATASETS_INFO.keys()))
-    #me guardo su informacion
-info = DATASETS_INFO[dataset_nombre]
+info = DATASETS_INFO[clave_dataset]
     #me guardo el dataset en un dataframe
 df = leer_dataset(info)
 
