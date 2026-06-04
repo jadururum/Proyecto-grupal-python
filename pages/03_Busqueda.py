@@ -12,12 +12,11 @@ indicador_sidebar()
 
 st.header("Búsqueda 🔍")
 
-# Ejercicio 2.A (Búsqueda por texto libre)
-st.subheader("Búsqueda por texto libre")
-
 clave_dataset = st.session_state.get("dataset_elegido")
 dataset_seleccionado = DATASETS_INFO[clave_dataset]
 
+# Ejercicio 2.A (Búsqueda por texto libre)
+st.subheader("Búsqueda por texto libre")
 # Verifico que se haya seleccionado un dataset antes de mostrar las opciones de búsqueda
 if clave_dataset:
     # Cargo el dataframe del dataset seleccionado
@@ -27,22 +26,21 @@ if clave_dataset:
     # Muestro el selectbox para elegir la columna y el input para ingresar el texto a buscar
     columna_elegida = st.selectbox("Selecciona la columna donde buscar:", columnas)
     texto_ingresado = st.text_input("Ingresa el valor a buscar: ")
-    if texto_ingresado:
-        resultados = busqueda_por_texto_libre(df_result, columna_elegida, texto_ingresado)
-    else:
-        resultados = pd.DataFrame() # Si no se ha ingresado ningún texto, mantenemos el dataframe de resultados vacío para evitar errores en los siguientes bloques de código.
-    
+
+    resultados = pd.DataFrame()
+
     if st.button("Buscar coincidencias"):
-            if texto_ingresado:
-                resultados = busqueda_por_texto_libre(df_result, columna_elegida, texto_ingresado)
-                if not resultados.empty:
-                    st.success(f"Se encontraron {len(resultados)} coincidencias.")
-                else:
-                    # Si no se encontraron coincidencias, muestro un mensaje.
-                    st.info("No se encontraron registros que coincidan con tu búsqueda.")              
-            else:
-                 # Si no se ha ingresado ningún texto, muestro una advertencia.
+            if not texto_ingresado:
+                # Si no se ha ingresado ningún texto, muestro una advertencia.
                 st.warning("Por favor, ingresa un valor para buscar.")
+            else:   
+                resultados = busqueda_por_texto_libre(df_result, columna_elegida, texto_ingresado)
+                if resultados.empty:
+                     # Si no se encontraron coincidencias, muestro un mensaje.
+                    st.info("No se encontraron registros que coincidan con tu búsqueda.")                           
+                else:
+                    st.success(f"Se encontraron {len(resultados)} coincidencias.")
+                
     
 else:
     # Si no se ha seleccionado ningún dataset, muestro un mensaje de advertencia.
