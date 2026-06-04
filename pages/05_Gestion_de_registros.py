@@ -120,7 +120,7 @@ st.title("Eliminación de registros")
 
 info = DATASETS_INFO[clave_dataset]
     #me guardo el dataset en un dataframe
-df = leer_dataset(info)
+df = cargar_dataset(info)
 
     #selector de modos de eliminacion
 modo = st.radio("Modo de eliminación",

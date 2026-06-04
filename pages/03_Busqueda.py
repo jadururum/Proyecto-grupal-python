@@ -32,25 +32,18 @@ if clave_dataset:
     else:
         resultados = pd.DataFrame() # Si no se ha ingresado ningún texto, mantenemos el dataframe de resultados vacío para evitar errores en los siguientes bloques de código.
     
-    if st.button("Buscar coincidencias"):
-            if texto_ingresado:
-                resultados = busqueda_por_texto_libre(df_result, columna_elegida, texto_ingresado)
-                if not resultados.empty:
-                    st.success(f"Se encontraron {len(resultados)} coincidencias.")
-                else:
-                    # Si no se encontraron coincidencias, muestro un mensaje.
-                    st.info("No se encontraron registros que coincidan con tu búsqueda.")              
-            else:
-                 # Si no se ha ingresado ningún texto, muestro una advertencia.
-                st.warning("Por favor, ingresa un valor para buscar.")
     
+    if st.button("Buscar coincidencias"):
+        if not texto_ingresado:
+            st.warning("Por favor, ingresa un valor para buscar.")
+        elif resultados.empty:
+            st.info("No se encontraron registros que coincidan con tu búsqueda.")
+        else:
+            st.success(f"Se encontraron {len(resultados)} coincidencias.")   
 else:
     # Si no se ha seleccionado ningún dataset, muestro un mensaje de advertencia.
-    st.warning(" Por favor, selecciona un datn el menú lateral.")
-
-                
-
-
+    st.warning(" Por favor, selecciona un dataset el menú lateral.")
+    
 #Ejercicio 2C
 #lista con los filtros seleccionados
 filtros = {}
@@ -105,11 +98,11 @@ st.subheader("Resultados de la búsqueda") #agrego un subtitulo
 
 #cargo en una lista, las columnas de interes, seleccionadas por nosotros, tambien con casos por cada dataset
 if clave_dataset == 1:
-    columnas_relevantes = ["scientificName", "country", "eventDate", "recordedBy"]
+    columnas_relevantes = ["scientificName", "country", "eventDate", "recordedBy", "latitudeDecimal","longitudeDecimal" ]
 if clave_dataset == 2 :
-    columnas_relevantes = ["scientificName", "publishingCountry", "eventDate", "recordedBy"] 
+    columnas_relevantes = ["scientificName", "publishingCountry", "eventDate", "recordedBy","decimalLatitude","decimalLongitude"] 
 if clave_dataset == 3:
-    columnas_relevantes = ["scientificName", "eventDate", "recordedBy"]
+    columnas_relevantes = ["scientificName", "eventDate", "recordedBy","decimalLatitude","decimalLongitude" ]
 
 if not desactivar:
     st.write(f"Cantidad de registros encontrados: {len(df_filtrado)}") #muestro la cantidad de registros que contiene el dataset filtrado
@@ -164,3 +157,4 @@ if st.button("Ver Ficha", disabled= desactivar):
     st.session_state["ocurrencia"] = detalle_registro
     st.session_state["resultados_mapa"] = df_filtrado # guardo el dataset filtrado en una variable de sesión para mostrarlo en la página de mapa
     st.switch_page("pages/07_Ficha_de_datos.py")
+

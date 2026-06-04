@@ -296,7 +296,6 @@ def filtrar_dataframe(df, filtros):
     return df_filtrado
 
 
-
 #Las funciones siguientes se usan para el ej 3.E de la parte 2
 
 def obtener_datasets(carpeta_principal):
@@ -319,22 +318,6 @@ def obtener_datasets(carpeta_principal):
                 datasets.append({"nombre": carpeta.name,"archivo": archivos[0]})
     #retorno el diccionario con info de los dataset que encontre
     return datasets
-
-
-def leer_dataset(info_dataset):
-    """Esta funcion recibe la informacion sobre un dataset encontrado, lo lee y normaliza sus columnas
-    retorna un dataframe en base a dicho dataset, con sus columnas normalizadas
-    """
-    ruta = info_dataset["PATH_SALIDA"]
-    separador = info_dataset["separador"]
-    encoding = info_dataset["encoding"]
-
-    df = pd.read_csv(ruta,sep=separador,encoding=encoding)
-
-    # Normalizar columnas
-    df.columns = (df.columns.str.strip().str.upper())
-
-    return df
 
 def calcular_metricas(df, info_dataset):
     """Esta funcion calcula las metricas (porcentajes) de cada dataset y retorna un diccionario con esas metricas
