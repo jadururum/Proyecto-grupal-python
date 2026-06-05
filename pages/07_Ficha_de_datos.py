@@ -1,11 +1,12 @@
 import streamlit as st
 import pandas as pd
-from constantes import DATASETS_INFO
-from src.utilidades import configurar_sidebar, indicador_sidebar, mostrar_sidebar, cargar_dataset, busqueda_por_texto_libre, filtrar_dataframe
-import folium
-from streamlit_folium import st_folium
 import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
+import folium
+from constantes import DATASETS_INFO
+from src.utilidades import configurar_sidebar, indicador_sidebar, mostrar_sidebar, cargar_dataset, busqueda_por_texto_libre, filtrar_dataframe
+from streamlit_folium import st_folium
+from src.validaciones_individuales import validad_latitud, validad_longitud
 
 # Configuracion
 mostrar_sidebar()
@@ -18,17 +19,8 @@ filtros = st.session_state.get("filtros_busqueda")
 texto = st.session_state.get("texto_busqueda")
 columna = st.session_state.get("columna_busqueda")
 
-# Carga y Filtrado de Datos
-df = cargar_dataset(clave_dataset)
-resultados = busqueda_por_texto_libre(df, columna, texto)
-df_filtrado = filtrar_dataframe(resultados, filtros)
-
 # Funciones
 # mover funciones
-def detectar_coordenadas(df):
-    col_lat = "decimalLatitude" if "decimalLatitude" in df.columns else "latitudeDecimal"
-    col_lon = "decimalLongitude" if "decimalLongitude" in df.columns else "longitudeDecimal"
-    return col_lat, col_lon
 
 def generar_mapa_colores(df_valido, criterios):
     valores_unicos = df_valido[criterios].dropna().unique()
@@ -40,46 +32,58 @@ def generar_mapa_colores(df_valido, criterios):
     return mapa_colores
 
 # Pagina
-st.header("📝Ficha de datos")
+st.header("Ficha de datos")
 
-if st.button("Ir a Búsqueda"):
+if st.button("Volver a Búsqueda"):
     st.switch_page("pages/03_Busqueda.py")
 
-if df_filtrado is not None and not df_filtrado.empty:
+
+if texto and columna and clave_dataset:
+    
+    df = cargar_dataset(clave_dataset)
+    resultados = busqueda_por_texto_libre(df, columna, texto) # importar
+    df_filtrado = filtrar_dataframe(resultados, filtros) # importar
+    
+    info = DATASETS_INFO.get(clave_dataset)
+    col_lat = info["col_lat"]
+    col_lon = info["col_lon"]
+    
+    df_valido = df_filtrado.dropna(subset=[col_lat, col_lon])
+    excluidos = len(df_filtrado) - len(df_valido)
     
     # Selector de criterio
     columnas_posibles = ["scientificName", "countryCode", "country", "stateProvince", "family"]
-    opciones_color = [col for col in columnas_posibles if col in df_filtrado.columns]
+    opciones_color = [col for col in columnas_posibles if col in df_filtrado.columns] # importar funcion
     criterios = st.selectbox("Colorear puntos según:", opciones_color)
-    
-    col_lat, col_lon = detectar_coordenadas(df_filtrado)
-    
-    # Filtro de coordenadas inválidas
-    df_valido = df_filtrado.dropna(subset=[col_lat, col_lon])
-    excluidos = len(df) - len(df_valido)
-        
+   
     mapa_colores = generar_mapa_colores(df_valido, criterios)
-        
-    with st.expander("Mostrar nombres"):
-        for valor, color in mapa_colores.items():
-            st.markdown(f'<span style="color:{color}">⬤</span> {valor}',unsafe_allow_html=True)
     
     # Construccion del mapa
     mapa = folium.Map(location=[-34, -64], zoom_start=4)
     
-    for idx, fila in df_valido.iterrows():  
-        valor = str(fila[criterios])
-        color_fila = mapa_colores.get(valor, "#FF0000")
-        folium.CircleMarker(
-            location=[fila[col_lat], fila[col_lon]],
-            radius=5,
-            color=color_fila,
-            fill_color=color_fila,
-            fill_opacity=0.7,
-            popup=str(idx)  # <-- EL POPUP DEBE SER EL ÍNDICE COMO STRING
-        ).add_to(mapa)
+    for idx, fila in df_filtrado.iterrows():  
+        lat = str(fila.get(col_lat, ""))
+        lon = str(fila.get(col_lon, ""))
+        
+        lat_valida, _ = validad_latitud(lat)
+        lon_valida, _ = validad_longitud(lon)
+            
+        if lat_valida and lon_valida:
+            
+            valor = str(fila.get(criterios, ""))
+            color_fila = mapa_colores.get(valor, "ff0000")
+            folium.CircleMarker(
+                location=[float(lat), float(lon)],
+                radius=5,
+                color=color_fila,
+                fill_color=color_fila,
+                fill_opacity=0.7,
+                popup=str(idx)  # <-- EL POPUP DEBE SER EL ÍNDICE COMO STRING
+            ).add_to(mapa)
+        else:
+            excluidos += 1
     
-    resultado_mapa = st_folium(mapa, width=700, key="mapa_ficha_datos")
+    resultado_mapa = st_folium(mapa, width=700)
     
     if excluidos > 0:
         st.warning(f"Se excluyeron {excluidos} registros sin coordenadas válidas.")
@@ -90,10 +94,10 @@ if df_filtrado is not None and not df_filtrado.empty:
     if ultimo_click is not None:
         try:
             idx_click = int(ultimo_click)  # Ahora sí va a poder convertir el número
-            registro = df_valido.loc[idx_click]
+            registro = df_filtrado.loc[idx_click]
 
             st.subheader("Archivos Multimedia asociados")
-            col_id_dataset = "id" if "id" in df_valido.columns else df_valido.columns[0]
+            col_id_dataset = "id" if "id" in df_filtrado.columns else df_valido.columns[0]
             id_ocurrencia = str(registro[col_id_dataset])
 
             info_ds = DATASETS_INFO.get(clave_dataset)
@@ -127,3 +131,7 @@ if df_filtrado is not None and not df_filtrado.empty:
             st.error("Error. El punto marcado no coincide con el DataFrame filtrado")
         except Exception as e:
             st.error(f"Error inesperado: {e}")
+            
+else:
+    st.info("No hay resultados para mostrar.")
+    st.stop()
