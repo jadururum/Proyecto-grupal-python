@@ -1,5 +1,5 @@
 import streamlit as st
-from src.utilidades import configurar_sidebar, indicador_sidebar, cargar_dataset, leer_dataset, eliminar_por_valores, eliminar_por_condicion, eliminar_por_id, mostrar_sidebar
+from src.utilidades import configurar_sidebar, indicador_sidebar, cargar_dataset, eliminar_por_valores, eliminar_por_condicion, eliminar_por_id, mostrar_sidebar
 from src.validaciones_individuales import validar_registro, validacion_de_cambios
 from src.gestion_de_registros import insertar_registro_streamlit, actualizar_multiples_campos
 from constantes import DATASETS_INFO
