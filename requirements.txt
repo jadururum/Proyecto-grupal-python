@@ -1,2 +1,7 @@
 streamlit ==  1.57.0
 jupyter == 7.7.5
+pandas == 2.0.3
+folium == 0.14.0
+streamlit-folium == 0.10.1
+matplotlib == 3.8.0
+matplotlib.colors == 3.8.0
