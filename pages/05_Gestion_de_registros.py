@@ -1,7 +1,7 @@
 import streamlit as st
 from src.utilidades import configurar_sidebar, indicador_sidebar, cargar_dataset, leer_dataset, eliminar_por_valores, eliminar_por_condicion, eliminar_por_id, mostrar_sidebar
 from src.validaciones_individuales import validar_registro, validacion_de_cambios
-from src.gestion_de_registros import insertar_registro, actualizar_multiples_campos
+from src.gestion_de_registros import insertar_registro_streamlit, actualizar_multiples_campos
 from constantes import DATASETS_INFO
 
 # Configuración inicial del sidebar
@@ -44,16 +44,8 @@ if clave_dataset:
                 "coordinateUncertaintyInMeters": incertidumbre
             }
 
-            # Validación con funciones de la primera etapa
-            if validar_registro(nuevo_registro, dataset_actual):
-                try:
-                    # Inserción usando la función de gestion_de_registros
-                    insertar_registro(dataset_actual)
-                    st.success("Registro insertado correctamente")
-                except Exception as e:
-                    st.error(f"Ocurrió un error al insertar el registro: {e}")
-            else:
-                st.error("Error en al validación de los datos. Verifique los campos.")
+            # Validación con funciones de la primera etapa (cree un insertar registro nuevo, adaptado a streamlit el cual usa la funcion del 4C para validar)
+            insertar_registro_streamlit(dataset_actual, nuevo_registro)
     
 
     # Ejercicio 4B y 4C
