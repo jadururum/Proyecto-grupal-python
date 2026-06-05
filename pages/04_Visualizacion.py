@@ -1,6 +1,6 @@
 import streamlit as st
 from pathlib import Path
-from src.utilidades import configurar_sidebar, indicador_sidebar,cargar_dataset, obtener_datasets, leer_dataset, calcular_metricas, crear_grafico, mostrar_sidebar
+from src.utilidades import configurar_sidebar, indicador_sidebar,cargar_dataset, obtener_datasets, calcular_metricas, crear_grafico, mostrar_sidebar
 import matplotlib.pyplot as plt
 from constantes import DATASETS_INFO
 import pandas as pd
@@ -168,7 +168,7 @@ for dataset_id, info in DATASETS_INFO.items():
         continue
     try:
         #guardo el dataset, calculo sus metricas y lo guardo en la lista de resultados
-        df = leer_dataset(info)
+        df = cargar_dataset(info)
         metricas = calcular_metricas(df, info)
         resultados.append({"dataset":info["nombre"],**metricas})
 
