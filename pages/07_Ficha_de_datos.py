@@ -96,6 +96,19 @@ if texto and columna and clave_dataset:
             idx_click = int(ultimo_click)  # Ahora sí va a poder convertir el número
             registro = df_filtrado.loc[idx_click]
 
+            st.subheader("Ficha del avistamiento")
+            ficha = pd.DataFrame([{
+            "Especie": registro.get("scientificName","Sin dato"),
+            "Fecha": registro.get("eventDate","Sin dato"),
+            "Familia":registro.get("family","Sin dato"),
+            "País": registro.get("country","Sin dato"),
+            "Latitud": registro[col_lat],
+            "Longitud": registro[col_lon]
+            }])
+
+            st.dataframe(ficha,use_container_width=True)
+
+
             st.subheader("Archivos Multimedia asociados")
             col_id_dataset = "id" if "id" in df_filtrado.columns else df_valido.columns[0]
             id_ocurrencia = str(registro[col_id_dataset])

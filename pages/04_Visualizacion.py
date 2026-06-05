@@ -169,11 +169,10 @@ except Exception as e:
     st.error(f"Error en {info['nombre']}")
     st.exception(e)
 
-st.title("Comparativa de datasets 📊")
-st.write("Datasets encontrados:")
+st.title("Grafica del dataset 📊")
+st.write("Dataset seleccionado:")
 
-for r in resultados:
-    st.write("-", r["dataset"])
+st.write("-", info["nombre"])
 
 #genero el dataframe para mostrar
 df_mostrar = pd.DataFrame(resultados)

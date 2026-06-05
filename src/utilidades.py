@@ -296,27 +296,27 @@ def filtrar_dataframe(df, filtros):
     return df_filtrado
 
 
-#Las funciones siguientes se usan para el ej 3.E de la parte 2
+def obtener_datasets():
+    """Esta funcion retorna la informacion de los datasets originales y los procesados, por separado, para poder acceder a los mismos de forma independiente"""
 
-def obtener_datasets(carpeta_principal):
-    """Esta funcion recibe la informacion de donde buscar datasets y retorna un diccionario 
-    con informacion de todos los dataset que encontro dentro de esa carpeta y sus subcarpetas
-    """
     datasets = []
-    carpeta_principal = Path(carpeta_principal)
 
-    #recorro las carpetas
-    for carpeta in carpeta_principal.iterdir():
-        #si tengo un dataset adentro lo agrego a la lista
-        if carpeta.is_dir():
+    for _, info in DATASETS_INFO.items():
 
-            archivos = list(carpeta.rglob("*.csv"))
-            archivos += list(carpeta.rglob("*.txt"))
+        datasets.append({
+            "nombre": info["nombre"],
+            "tipo": "Original",
+            "path": info["PATH"],
+            "info": info
+        })
 
-            #si mi lista no esta vacia, agrego la info de los dataset a un diccionario
-            if archivos:
-                datasets.append({"nombre": carpeta.name,"archivo": archivos[0]})
-    #retorno el diccionario con info de los dataset que encontre
+        datasets.append({
+            "nombre": info["nombre"],
+            "tipo": "Procesado",
+            "path": info["PATH_SALIDA"],
+            "info": info
+        })
+
     return datasets
 
 def calcular_metricas(df, info_dataset):
@@ -364,8 +364,6 @@ def crear_grafico(df_resumen):
     plt.tight_layout()
 
     return fig
-
-#Aca terminan las funciones del ejercicio 3. E
 
 #Funciones de eliminacion para el ejercicio 4. D
 def eliminar_por_id(df, columna_id, valor):

@@ -2,6 +2,7 @@ import streamlit as st
 from src.utilidades import configurar_sidebar, indicador_sidebar, cargar_dataset, obtener_info_datasets, mostrar_sidebar
 from constantes import DATASETS_INFO
 from pathlib import Path
+import pandas as pd
 # Configuración inicial del sidebar
 mostrar_sidebar()
 configurar_sidebar()
@@ -39,6 +40,39 @@ if dataset_elegido:
     st.markdown("**Porcentaje de valores nulos por columna:**")
     porcentaje_nulos = df.isnull().mean() * 100
     st.table(porcentaje_nulos)
+
+#Ejercicio 5.C
+st.header("Comparativa de Datasets")
+
+datasets = obtener_datasets()
+resultados = []
+
+for dataset in datasets:
+
+    if not dataset["path"].exists():
+        continue
+
+    try:
+        df = pd.read_csv(dataset["path"],sep=dataset["info"]["separador"],encoding=dataset["info"]["encoding"])
+        metricas = calcular_metricas(df,dataset["info"])
+        resultados.append({"dataset": dataset["nombre"],"tipo": dataset["tipo"],**metricas})
+
+    except Exception as e:
+        st.error(f"Error en {dataset['nombre']} ({dataset['tipo']})")
+        st.exception(e)
+
+df_resumen = pd.DataFrame(resultados)
+
+df_mostrar = df_resumen.rename(columns={
+    "dataset": "Dataset",
+    "tipo": "Versión",
+    "registros": "Registros",
+    "coord_validas": "% Coord. válidas",
+    "fecha_valida": "% Fechas válidas",
+    "campos_completos": "% Campos completos"
+})
+
+st.dataframe(df_mostrar,use_container_width=True)
 
 #ejercicio 5D
 # Carpeta donde están los archivos de documentación
