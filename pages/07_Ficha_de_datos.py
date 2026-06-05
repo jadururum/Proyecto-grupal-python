@@ -1,6 +1,6 @@
 import streamlit as st
 import pandas as pd
-from src.utilidades import configurar_sidebar, indicador_sidebar, mostrar_sidebar
+from src.utilidades import configurar_sidebar, indicador_sidebar, mostrar_sidebar, cargar_dataset, busqueda_por_texto_libre, filtrar_dataframe
 import folium
 from streamlit_folium import st_folium
 import matplotlib.pyplot as plt
@@ -9,6 +9,16 @@ import matplotlib.colors as mcolors
 mostrar_sidebar()
 configurar_sidebar()
 indicador_sidebar()
+
+clave_dataset = st.session_state.get("dataset_elegido")
+
+filtros = st.session_state.get("filtros_busqueda")
+texto = st.session_state.get("texto_busqueda")
+columna = st.session_state.get("columna_busqueda")
+
+df = cargar_dataset(clave_dataset)
+resultados = busqueda_por_texto_libre(df, columna, texto)
+df_filtrado = filtrar_dataframe(resultados, filtros)
 
 # mover funciones
 def detectar_coordenadas(df):
@@ -27,24 +37,21 @@ def generar_mapa_colores(df_valido, criterios):
 
 st.header("📝Ficha de datos")
 
-ocurrencia = st.session_state.get("ocurrencia") 
-
 if st.button("Ir a Búsqueda"):
     st.switch_page("pages/03_Busqueda.py")
 
-df = st.session_state.get("resultados_mapa")
 
-if df is not None and not df.empty:
+if df_filtrado is not None and not df_filtrado.empty:
     
     # Selector de criterio
     columnas_posibles = ["scientificName", "countryCode", "country", "stateProvince", "family"]
-    opciones_color = [col for col in columnas_posibles if col in df.columns]
+    opciones_color = [col for col in columnas_posibles if col in df_filtrado.columns]
     criterios = st.selectbox("Colorear puntos según:", opciones_color)
     
-    col_lat, col_lon = detectar_coordenadas(df)
+    col_lat, col_lon = detectar_coordenadas(df_filtrado)
     
     # Filtro de coordenadas inválidas
-    df_valido = df.dropna(subset=[col_lat, col_lon])
+    df_valido = df_filtrado.dropna(subset=[col_lat, col_lon])
     excluidos = len(df) - len(df_valido)
         
     mapa_colores = generar_mapa_colores(df_valido, criterios)

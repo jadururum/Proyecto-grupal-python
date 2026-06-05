@@ -154,7 +154,8 @@ else:
     st.info("Ingrese criterios de búsqueda para generar un resumen estadístico.")
 
 if st.button("Ver Ficha", disabled= desactivar):
-    st.session_state["ocurrencia"] = detalle_registro
-    st.session_state["resultados_mapa"] = df_filtrado # guardo el dataset filtrado en una variable de sesión para mostrarlo en la página de mapa
+    st.session_state["filtros_busqueda"] = filtros
+    st.session_state["texto_busqueda"] = texto_ingresado
+    st.session_state["columna_busqueda"] = columna_elegida
     st.switch_page("pages/07_Ficha_de_datos.py")
 
