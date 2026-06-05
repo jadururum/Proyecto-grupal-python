@@ -48,11 +48,11 @@ def actualizar_un_campo (dataset_actual, id_a_buscar, valor_id, columna_a_buscar
 #IDEM 5B, pero actualiza varios campos del mismo registro en vez de solo uno
 #Los recibe como un diccionario, por eso trabaja con el dataset como diccionario
 def actualizar_multiples_campos(dataset_actual, id_a_buscar, valor_id, campos_a_actualizar):
-     """
-     Esta función actualiza varios campos de un mismo registro, recibe el dataset a modificar, el id del registro a modificar, 
-     y un diccionario con los campos a actualizar y sus nuevos valores.
-     """
-     try:
+    """
+    Esta función actualiza varios campos de un mismo registro, recibe el dataset a modificar, el id del registro a modificar, 
+    y un diccionario con los campos a actualizar y sus nuevos valores.
+    """
+    try:
         #abro ambos archivos, el dataset original y el que voy a terminar procesando
         with open(dataset_actual["PATH"], "r", encoding=dataset_actual["encoding"]) as entrada:
             with open(dataset_actual["PATH_SALIDA"], "w", encoding=dataset_actual["encoding"], newline="") as salida:
@@ -69,17 +69,21 @@ def actualizar_multiples_campos(dataset_actual, id_a_buscar, valor_id, campos_a_
                         if es_valido:
                             fila.update(campos_a_actualizar)
                             registrar_en_log(dataset_actual, "UPDATE", len(list(campos_a_actualizar.keys())))
+                            se_acutlizo = True
+                            mensaje = "El registro se actualizó correctamente." 
                         else:
                             registrar_en_log(dataset_actual, "UPDATE", 1, 1)
+                            mensaje = f"Error. {msj}"
                         print(msj)  #Imprime si se pudo hacer la actualizacion o no.
 
                     #y de cualquier manera escribo esa fila en el archivo nuevo
                     writer.writerow(fila)
-     except FileNotFoundError:
-       print(f"Error: El archivo {dataset_actual["PATH"]} no existe")
-       registrar_en_log(dataset_actual, "UPDATE", 1, 1)
+        return se_acutlizo, mensaje
+    except FileNotFoundError:
+        print(f"Error: El archivo {dataset_actual["PATH"]} no existe")
+        registrar_en_log(dataset_actual, "UPDATE", 1, 1)
 
-     except Exception as e:
+    except Exception as e:
         print(f"Error: {e}")
         registrar_en_log(dataset_actual, "UPDATE", 1, 1)
 
