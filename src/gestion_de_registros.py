@@ -1,4 +1,5 @@
 import csv
+import  streamlit as st
 from pathlib import Path
 from src.validaciones_individuales import validacion_de_cambios, validar_registro
 from src.utilidades import registrar_en_log, getColumnas, generar_registro_vacio, existen_las_columnas
@@ -358,3 +359,33 @@ def busqueda_multicriterio(dataset_actual, filtros):
                 lista.append(fila)
 
     return lista
+
+def insertar_registro_streamlit(dataset_actual, nuevo_registro):
+    """ Inserta un registro ya armado (desde Streamlit) en el dataset procesado. """
+    
+    # Validar el registro con la funcion del 4C
+    if not validar_registro(nuevo_registro, dataset_actual):
+        st.error("El registro ingresado no es válido. No se insertará en el dataset.")
+        return
+    
+    try:
+        with open(dataset_actual["PATH"], "r", encoding=dataset_actual["encoding"]) as entrada:
+            with open(dataset_actual["PATH_SALIDA"], "w", encoding=dataset_actual["encoding"]) as salida:
+                
+                reader = csv.reader(entrada, delimiter=dataset_actual["separador"])
+                writer = csv.writer(salida, delimiter=dataset_actual["separador"])
+                
+                # Copiar todas las filas existentes
+                for fila in reader:
+                    writer.writerow(fila)
+                
+                # Agregar el nuevo registro al final
+                writer.writerow(list(nuevo_registro.values()))
+                registrar_en_log(dataset_actual, "INSERT", 1)
+                
+        st.success("Registro insertado correctamente.")
+    except FileNotFoundError:
+        st.error(f"No se encontró el archivo {dataset_actual['PATH']}")
+  
+    except Exception as e:
+        st.error(f"Error: {e}")
