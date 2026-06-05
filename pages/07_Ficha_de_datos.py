@@ -3,8 +3,10 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
 import folium
+
 from constantes import DATASETS_INFO
 from src.utilidades import configurar_sidebar, indicador_sidebar, mostrar_sidebar, cargar_dataset, busqueda_por_texto_libre, filtrar_dataframe
+from src.visualizacion import generar_mapa_colores
 from streamlit_folium import st_folium
 from src.validaciones_individuales import validad_latitud, validad_longitud
 
@@ -19,17 +21,6 @@ filtros = st.session_state.get("filtros_busqueda")
 texto = st.session_state.get("texto_busqueda")
 columna = st.session_state.get("columna_busqueda")
 
-# Funciones
-# mover funciones
-
-def generar_mapa_colores(df_valido, criterios):
-    valores_unicos = df_valido[criterios].dropna().unique()
-    colores_mapa = plt.cm.get_cmap("tab20", len(valores_unicos))
-    mapa_colores = {}
-    for i, valor in enumerate(valores_unicos):
-        color_hex = mcolors.to_hex(colores_mapa(i))
-        mapa_colores[valor] = color_hex
-    return mapa_colores
 
 # Pagina
 st.header("Ficha de datos")
