@@ -325,9 +325,9 @@ def calcular_metricas(df, info_dataset):
     total_registros = len(df)
 
     #normalizo la informacion
-    col_lat = info_dataset["col_lat"].upper()
-    col_lon = info_dataset["col_lon"].upper()
-    col_fecha = info_dataset["col_fecha"].upper()
+    col_lat = info_dataset["col_lat"]
+    col_lon = info_dataset["col_lon"]
+    col_fecha = info_dataset["col_fecha"]
 
     #calculo las coordenadas validas
     coord_validas = (df[col_lat].notna() &df[col_lon].notna()).mean() * 100
