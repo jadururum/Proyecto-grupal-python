@@ -104,76 +104,73 @@ if clave_dataset:
                             st.warning("No se modifico ningun campo")
                     else:
                         st.error(error)
-else:
-    st.warning("Por favor, selecciona un dataset en el menú lateral")
+    
 
-#Eliminacion de registros, ej 4.D
-st.title("Eliminación de registros")
-
-info = DATASETS_INFO[clave_dataset]
-    #me guardo el dataset en un dataframe
-df = cargar_dataset(info)
+    #Eliminacion de registros, ej 4.D
+    st.title("Eliminación de registros")
 
     #selector de modos de eliminacion
-modo = st.radio("Modo de eliminación",
-        [
-            "ID único",
-            "Valores de columna",
-            "Condición"
-        ]
-    )
+    modo = st.radio("Modo de eliminación",
+            [
+                "ID único",
+                "Valores de columna",
+                "Condición"
+            ]
+        )
 
-if modo == "ID único":
+    if modo == "ID único":
 
-    columna_id = st.selectbox("Columna ID",df.columns,key="columna_id")
-    valor_id = st.text_input("Valor ID", key="text_valor")
+        columna_id = st.selectbox("Columna ID",df.columns,key="columna_id")
+        valor_id = st.text_input("Valor ID", key="text_valor")
 
-if valor_id:
-    preview, df_resultado = (eliminar_por_id(df,columna_id,valor_id,))
+        if valor_id:
+            preview, df_resultado = (eliminar_por_id(df,columna_id,valor_id,))
 
-elif modo == "Valores de columna":
-    columna = st.selectbox("Columna",df.columns,key="columna_valores" )
-    valores = st.multiselect("Valores",df[columna].dropna().unique())
+    elif modo == "Valores de columna":
+        columna = st.selectbox("Columna",df.columns,key="columna_valores" )
+        valores = st.multiselect("Valores",df[columna].dropna().unique())
 
-    if valores:
-        preview, df_resultado = (eliminar_por_valores(df,columna,valores))
+        if valores:
+            preview, df_resultado = (eliminar_por_valores(df,columna,valores))
 
-elif modo == "Condición":
-    columna = st.selectbox("Columna",df.columns,key="columna_condicion")
-    operador = st.selectbox("Operador",["==", "!=", ">", ">=", "<", "<="])
+    elif modo == "Condición":
+        columna = st.selectbox("Columna",df.columns,key="columna_condicion")
+        operador = st.selectbox("Operador",["==", "!=", ">", ">=", "<", "<="])
 
-    valor = st.text_input("Valor")
+        valor = st.text_input("Valor")
 
-    if valor:
-    #intento convertir a numero
-        try:
-            valor = float(valor)
-        except:
-            pass
-        #si es un numero, filtro
-        preview, df_resultado = (eliminar_por_condicion(df,columna,operador,valor))
+        if valor:
+        #intento convertir a numero
+            try:
+                valor = float(valor)
+            except:
+                pass
+            #si es un numero, filtro
+            preview, df_resultado = (eliminar_por_condicion(df,columna,operador,valor))
 
-#si tengo una preview (o sea si ya intente hacer la eliminacion)
-if "preview" in locals():
-    #muestro la vista previa y su informacion
-    st.subheader("Vista previa")
-    st.write(f"Registros afectados: {len(preview)}")
-    #muestro las primeras 50 ocurrencias
-    st.dataframe(preview.head(50))
+    #si tengo una preview (o sea si ya intente hacer la eliminacion)
+    if "preview" in locals():
+        #muestro la vista previa y su informacion
+        st.subheader("Vista previa")
+        st.write(f"Registros afectados: {len(preview)}")
+        #muestro las primeras 50 ocurrencias
+        st.dataframe(preview.head(50))
 
-#confirmacion de eliminacion
-if st.button("Eliminar registros"):
-    st.session_state["confirmar_eliminacion"] = True
+    #confirmacion de eliminacion
+    if st.button("Eliminar registros"):
+        st.session_state["confirmar_eliminacion"] = True
 
-if st.session_state.get("confirmar_eliminacion", False):
-    st.warning(f"¿Estás seguro de que querés eliminar {len(preview)} registros?")
-    col1, col2 = st.columns(2)
-    with col1:
-        if st.button("Sí, eliminar definitivamente",key="confirmar_si"):
-            #Solo si se confirma la eliminacion, se eliminan los registros y se actualiza en processed_datasets
-            df_resultado.to_csv(info["PATH_SALIDA"],sep=info["separador"],index=False,encoding=info["encoding"])
-            st.success(f"Se eliminaron {len(preview)} registros.")
-            st.session_state["confirmar_eliminacion"] = False
-    with col2:
-        if st.button("Cancelar",key="confirmar_no"):
-            st.session_state["confirmar_eliminacion"] = False
+    if st.session_state.get("confirmar_eliminacion", False):
+        st.warning(f"¿Estás seguro de que querés eliminar {len(preview)} registros?")
+        col1, col2 = st.columns(2)
+        with col1:
+            if st.button("Sí, eliminar definitivamente",key="confirmar_si"):
+                #Solo si se confirma la eliminacion, se eliminan los registros y se actualiza en processed_datasets
+                df_resultado.to_csv(dataset_actual["PATH_SALIDA"],sep=dataset_actual["separador"],index=False,encoding=dataset_actual["encoding"])
+                st.success(f"Se eliminaron {len(preview)} registros.")
+                st.session_state["confirmar_eliminacion"] = False
+        with col2:
+            if st.button("Cancelar",key="confirmar_no"):
+                st.session_state["confirmar_eliminacion"] = False
+else:
+        st.warning("Por favor, selecciona un dataset en el menú lateral")

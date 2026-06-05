@@ -371,7 +371,7 @@ def crear_grafico(df_resumen):
 def eliminar_por_id(df, columna_id, valor):
     """Esta funcion eiminina todos los registros que se encuentren filtrando por un id dado de una columna dada, retorna una preview con todos los registros encontrados, y un dataset sin dichos registros """
     
-    filtro = df[columna_id] == valor
+    filtro = df[columna_id].astype(str).str.strip() == str(valor).strip()
     preview = df[filtro]
     df_resultado = df[~filtro]
 
