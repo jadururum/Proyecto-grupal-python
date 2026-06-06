@@ -90,8 +90,6 @@ def datos_completitud(dataset_actual):
     """
     Calcula el porcentaje de completitud(valores no nulos) por columna para un dataset.
     """
-    # Llamamos a la función 2F
-    from src.exploracion_de_datos import procentaje_columnas
     dict_nulos = procentaje_columnas(dataset_actual)
     
     # Transformamos ya que queremos completitud
