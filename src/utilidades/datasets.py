@@ -63,6 +63,12 @@ def cargar_dataset(dataset_actual):
     return df
 
 def obtener_info_datasets():
+    """
+    Genera un DataFrame con el estado, tamaño (en MB) y fecha de modificación de los datasets.
+    Lee la configuración de la variable global `DATASETS_INFO`. Prioriza la 
+    información del archivo procesado; si no existe, utiliza los datos del 
+    archivo original o reporta si no fue encontrado.
+    """
     datos_tabla = []
     
     for clave, info in DATASETS_INFO.items():

@@ -6,6 +6,11 @@ import matplotlib.colors as mcolors
 from src.exploracion_de_datos import procentaje_columnas
 
 def cantidad_de_localidades(df):
+    """
+    Genera un gráfico de barras en Streamlit con la cantidad de registros por ubicación.
+    Prioriza columnas geográficas ('country', 'stateProvince', 'locality') 
+    y permite al usuario elegir mediante un slider cuántas barras mostrar.
+    """
     st.subheader("Visuliación de registros por localidad")
     n = st.slider("Cantidad de ubicaciones a mostrar", min_value=2, max_value=10, value=5)
 
@@ -32,6 +37,11 @@ def cantidad_de_localidades(df):
 
 
 def nivel_taxonomico(df):
+    """
+    Muestra un gráfico de barras del top 10 de registros por nivel taxonómico.
+    Permite seleccionar entre clase, orden o familia mediante un menú lateral, 
+    siempre que dichas columnas existan en el DataFrame.
+    """
     st.subheader("Visualización de registros por nivel taxonómico")
 
     #el usuario selecciona el nivel 
@@ -61,6 +71,11 @@ def nivel_taxonomico(df):
         
         
 def grafico_registros_anual(df):
+    """
+    Genera un gráfico de líneas mostrando la evolución anual de los registros.
+    Extrae el año de la columna 'eventDate' y notifica mediante texto en Streamlit 
+    cuántos registros fueron excluidos por tener fechas inválidas o nulas.
+    """
     #   convertir la columna a fecha
     df["eventDate"] = pd.to_datetime(df["eventDate"], errors="coerce") #errors="coerce" convierte los valores inválidos a nulo
     
@@ -109,7 +124,7 @@ def datos_completitud(dataset_actual):
 
     fig, ax = plt.subplots(figsize=(10,12))
 
-    st.subheader("Análisis de completitud de datos 📊")
+    st.subheader("Análisis de completitud de datos")
     # Gráfico de barras horizontales
     ax.barh(df_filtrado['Columna'], df_filtrado['Completitud'], color='green')
     
@@ -126,6 +141,11 @@ def datos_completitud(dataset_actual):
     plt.close(fig)
     
 def generar_mapa_colores(df_valido, criterios):
+    """
+    Genera un diccionario que mapea valores únicos de una columna a colores hexadecimales.
+    Utiliza la paleta 'tab20' de matplotlib para asignar un color distinto a cada 
+    valor no nulo encontrado en la columna especificada.
+    """
     valores_unicos = df_valido[criterios].dropna().unique()
     colores_mapa = plt.cm.get_cmap("tab20", len(valores_unicos))
     mapa_colores = {}
