@@ -22,30 +22,51 @@ if clave_dataset:
     # Formulario para ingresar un nuevo registro
     with st.expander("Agregar un nuevo registro"):
         with st.form("form_nuevo_registro"):
-            scientific_name = st.text_input("Scientific Name")
-            family = st.text_input("Family")
-            order = st.text_input("Order")
-            country_code = st.text_input("Country Code")
-            event_date = st.text_input("Event Date (YYYY-MM-DD)")
-            lat = st.text_input("Latitud (decimalLatitude)")
-            lon = st.text_input("Longitud (decimalLongitude)")
-            incertidumbre = st.text_input("Coordinate Uncertainty (m)")
+            if clave_dataset in [1, 2]:
+                # Campos comunes para dataset 1 y 2
+                scientific_name = st.text_input("Scientific Name")
+                family = st.text_input("Family")
+                order = st.text_input("Order")
+                country_code = st.text_input("Country Code")
+                event_date = st.text_input("Event Date (YYYY-MM-DD)")
+                lat = st.text_input("Latitud (decimalLatitude)")
+                lon = st.text_input("Longitud (decimalLongitude)")
+                incertidumbre = st.text_input("Coordinate Uncertainty (m)")
 
-            submit = st.form_submit_button("Insetar registro")
-        # Cuando toque el boton de agregar, guardo en un diccionario los datos para agregar
+                nuevo_registro = {
+                    "scientificName": scientific_name,
+                    "family": family,
+                    "order": order,
+                    "countryCode": country_code,
+                    "eventDate": event_date,
+                    "decimalLatitude": lat,
+                    "decimalLongitude": lon,
+                    "coordinateUncertaintyInMeters": incertidumbre
+                }
+
+            elif clave_dataset == 3:
+                # Campos adaptados para IADIZA (sin countryCode)
+                scientific_name = st.text_input("Scientific Name")
+                family = st.text_input("Family")
+                order = st.text_input("Order")
+                event_date = st.text_input("Event Date (YYYY-MM-DD)")
+                lat = st.text_input("Latitud (decimalLatitude)")
+                lon = st.text_input("Longitud (decimalLongitude)")
+                incertidumbre = st.text_input("Coordinate Uncertainty (m)")
+
+                nuevo_registro = {
+                    "scientificName": scientific_name,
+                    "family": family,
+                    "order": order,
+                    "eventDate": event_date,
+                    "decimalLatitude": lat,
+                    "decimalLongitude": lon,
+                    "coordinateUncertaintyInMeters": incertidumbre
+                }
+
+            submit = st.form_submit_button("Insertar registro")
+
         if submit:
-            nuevo_registro = {
-                "scientificName": scientific_name,
-                "family": family,
-                "order": order,
-                "countryCode": country_code,
-                "eventDate": event_date,
-                "decimalLatitude": lat,
-                "decimalLongitude": lon,
-                "coordinateUncertaintyInMeters": incertidumbre
-            }
-
-            # Validación con funciones de la primera etapa (cree un insertar registro nuevo, adaptado a streamlit el cual usa la funcion del 4C para validar)
             insertar_registro_streamlit(dataset_actual, nuevo_registro)
     
 
