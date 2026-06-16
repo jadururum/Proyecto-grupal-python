@@ -7,16 +7,21 @@ from pathlib import Path
 from src.utilidades import configurar_sidebar, indicador_sidebar,cargar_dataset, obtener_datasets, calcular_metricas, crear_grafico, mostrar_sidebar
 from constantes import DATASETS_INFO
 
+
 mostrar_sidebar()
 configurar_sidebar()
-indicador_sidebar()
+
+clave_dataset = st.session_state.get("dataset_elegido")
+df = cargar_dataset(clave_dataset)
+
+indicador_sidebar(df)
 
 st.header("Visualización")
 
 # obtengo el dataset elegido en el sidebar y llamo a las funcion creadas 
-clave_dataset = st.session_state.get("dataset_elegido")
+
 if clave_dataset:
-    df = cargar_dataset(clave_dataset)
+
     config_dataset = DATASETS_INFO[clave_dataset]
 
     # Ejercicio 3A

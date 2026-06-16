@@ -4,9 +4,14 @@ from constantes import DATASETS_INFO
 from pathlib import Path
 import pandas as pd
 # Configuración inicial del sidebar
+
 mostrar_sidebar()
 configurar_sidebar()
-indicador_sidebar()
+
+clave=st.session_state.get("dataset_elegido")
+df=cargar_dataset(clave)
+
+indicador_sidebar(df)
 
 st.header("Datasets")
 

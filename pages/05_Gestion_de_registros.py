@@ -6,17 +6,22 @@ from src.gestion_de_registros import insertar_registro_streamlit, actualizar_mul
 from constantes import DATASETS_INFO
 
 # Configuración inicial del sidebar
+
 mostrar_sidebar()
 configurar_sidebar()
-indicador_sidebar()
+
+# Obtengo el dataset elegido
+clave_dataset = st.session_state.get("dataset_elegido")
+df = cargar_dataset(clave_dataset)
+
+indicador_sidebar(df)
 
 st.header("Gestión de registros")
 #4A
-# Obtengo el dataset elegido
-clave_dataset = st.session_state.get("dataset_elegido")
+
 
 if clave_dataset:
-    df = cargar_dataset(clave_dataset)
+
     dataset_actual = DATASETS_INFO[clave_dataset]
 
     # Formulario para ingresar un nuevo registro

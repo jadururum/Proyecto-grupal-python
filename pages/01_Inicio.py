@@ -1,9 +1,14 @@
 import streamlit as st
-from src.utilidades import configurar_sidebar, indicador_sidebar, mostrar_sidebar
+from src.utilidades import configurar_sidebar, indicador_sidebar, mostrar_sidebar,cargar_dataset
 
 mostrar_sidebar()
 configurar_sidebar()
-indicador_sidebar()
+
+clave=st.session_state.get("dataset_elegido")
+df=cargar_dataset(clave)
+
+indicador_sidebar(df)
+
 
 
 #Esta es la pagina de Inicio

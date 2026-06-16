@@ -1,6 +1,6 @@
 import csv
 import pandas as pd
-
+import streamlit as st
 from datetime import datetime
 from constantes import DATASETS_INFO
 
@@ -50,15 +50,12 @@ def return_total_records(dataset_actual):
         return sum(1 for fila in csv_reader)
 
 def cargar_dataset(dataset_actual):
-    """
-    Recibe el nombre del dataset y lo carga como DataFrame de pandas
-    """
-    
     info = DATASETS_INFO[dataset_actual]
+    path = info.get("PATH_SALIDA") or info.get("PATH")
     df = pd.read_csv(
-        info["PATH"],
-        sep = info["separador"],
-        encoding = info["encoding"]
+        path,
+        sep=info["separador"],
+        encoding=info["encoding"]
     )
     return df
 

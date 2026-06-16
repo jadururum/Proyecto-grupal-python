@@ -7,21 +7,24 @@ from src.utilidades import obtener_fecha_y_hora_actual, configurar_sidebar, indi
 
 mostrar_sidebar()
 configurar_sidebar()
-indicador_sidebar()
+
+clave=st.session_state.get("dataset_elegido")
+df=cargar_dataset(clave)
+
+indicador_sidebar(df)
 
 #Esta es la pagina de Busqueda 
 
 st.header("Búsqueda 🔍")
 
-clave_dataset = st.session_state.get("dataset_elegido")
-dataset_seleccionado = DATASETS_INFO[clave_dataset]
+dataset_seleccionado = DATASETS_INFO[clave]
 
 # Ejercicio 2.A (Búsqueda por texto libre)
 st.subheader("Búsqueda por texto libre")
 # Verifico que se haya seleccionado un dataset antes de mostrar las opciones de búsqueda
-if clave_dataset:
+if clave:
     # Cargo el dataframe del dataset seleccionado
-    df_result = cargar_dataset(clave_dataset)
+    df_result = cargar_dataset(clave)
     # Obtengo la lista de columnas del dataframe para mostrar en el selectbox
     columnas = df_result.columns.tolist()
     # Muestro el selectbox para elegir la columna y el input para ingresar el texto a buscar
@@ -58,13 +61,13 @@ desactivar = not texto_ingresado or resultados.empty
 # guardo los datos de las columnas por las que se puede filtrar
 nombres_cientificos = sorted(df_result["scientificName"].dropna().unique())
 # uso un caso especial para cada dataset, ya que tienen distintos nombres en sus campos
-if clave_dataset == 2 :
+if clave == 2 :
     paises = sorted(df_result["publishingCountry"].dropna().unique())
 else:
-    if clave_dataset == 3:
+    if clave == 3:
         provincias = sorted(df_result["stateProvince"].dropna().unique())
         paises = []
-    if clave_dataset == 1:
+    if clave == 1:
         paises = sorted(df_result["country"].dropna().unique())
 
 #checkbox para cada filtro
@@ -76,11 +79,11 @@ usar_observador = st.checkbox("Filtrar por observador", disabled=desactivar)
 if usar_observador:
      filtros["observador"] = st.text_input("Ingrese observador")
 
-usar_pais = st.checkbox("Filtrar por país", disabled=(clave_dataset == 3) or desactivar)
+usar_pais = st.checkbox("Filtrar por país", disabled=(clave == 3) or desactivar)
 if usar_pais:
    filtros["pais"] = st.multiselect("Seleccione países",paises)
 
-usar_provincia = st.checkbox("Filtrar por provincia", disabled=(clave_dataset == 2 or clave_dataset == 1) or desactivar)
+usar_provincia = st.checkbox("Filtrar por provincia", disabled=(clave == 2 or clave == 1) or desactivar)
 if usar_provincia:
     filtros["provincia"] = st.multiselect("Seleccione provincias",provincias)
 
@@ -95,42 +98,43 @@ if not desactivar:
 else:
     st.info("💡 Realice una búsqueda por texto para aplicar los filtros.")
     df_filtrado = pd.DataFrame() #creo un dataframe vacio para evitar errores en el siguiente bloque de código
-st.subheader("Resultados de la búsqueda") #agrego un subtitulo
+
 
 #cargo en una lista, las columnas de interes, seleccionadas por nosotros, tambien con casos por cada dataset
-if clave_dataset == 1:
+if clave == 1:
     columnas_relevantes = ["scientificName", "country", "eventDate", "recordedBy", "latitudeDecimal", "longitudeDecimal"]
-elif clave_dataset == 2:
+elif clave == 2:
     columnas_relevantes = ["scientificName", "publishingCountry", "eventDate", "recordedBy", "decimalLatitude", "decimalLongitude"]
-elif clave_dataset == 3:
+elif clave == 3:
     columnas_relevantes = ["scientificName", "eventDate", "recordedBy", "decimalLatitude", "decimalLongitude"]
 else:
-    columnas_relevantes = []  # caso clave_dataset invalida
+    columnas_relevantes = []  # caso clave invalida
 
 if not desactivar:
+    st.subheader("Resultados de la búsqueda") #agrego un subtitulo
     st.write(f"Cantidad de registros encontrados: {len(df_filtrado)}") #muestro la cantidad de registros que contiene el dataset filtrado
     df_mostrar = df_filtrado[columnas_relevantes] #guardo en una variable los datos que contienen esas columnas dentro del dataset
 
-# Cantidad de registros por página
-registros_por_pagina = 5
-total_registros = len(df_mostrar)
-total_paginas = math.ceil(total_registros / registros_por_pagina)
+    # Cantidad de registros por página
+    registros_por_pagina = 5
+    total_registros = len(df_mostrar)
+    total_paginas = math.ceil(total_registros / registros_por_pagina)
 
-# Selector de página
-pagina = st.number_input("Página:", min_value=1, max_value=total_paginas, value=1)
+    # Selector de página
+    pagina = st.number_input("Página:", min_value=1, max_value=total_paginas, value=1)
 
-# Calcular inicio y fin
-inicio = (pagina - 1) * registros_por_pagina
-fin = inicio + registros_por_pagina
+    # Calcular inicio y fin
+    inicio = (pagina - 1) * registros_por_pagina
+    fin = inicio + registros_por_pagina
 
-# Muestro solo los registros de esa página
-st.dataframe(df_mostrar.iloc[inicio:fin], use_container_width=True)
+    # Muestro solo los registros de esa página
+    st.dataframe(df_mostrar.iloc[inicio:fin], use_container_width=True)
 
-st.write(f"Mostrando página {pagina} de {total_paginas}") 
-# Acceso al detalle
-registro_id = st.selectbox("Selecciona un índice", df_mostrar.index) #se le muestra al usuario los indices de los registros del dataset, y el usuario selecciona el que quiere visualizar.
-detalle_registro= df_mostrar.loc[registro_id]
-st.write(detalle_registro) #muestra en la pagina, el  registro seleccionado del dataset
+    st.write(f"Mostrando página {pagina} de {total_paginas}") 
+    # Acceso al detalle
+    registro_id = st.selectbox("Selecciona un índice", df_mostrar.index) #se le muestra al usuario los indices de los registros del dataset, y el usuario selecciona el que quiere visualizar.
+    detalle_registro= df_mostrar.loc[registro_id]
+    st.write(detalle_registro) #muestra en la pagina, el  registro seleccionado del dataset
 
 
 #Ejercicio 2.D
@@ -149,14 +153,14 @@ st.subheader("Resumen estadístico")
 
 if not desactivar:
     especies_unicas = df_filtrado["scientificName"].nunique()
-    if clave_dataset == 2:
+    if clave == 2:
         paises_representados = df_filtrado["publishingCountry"].nunique()
-    elif clave_dataset == 3:
+    elif clave == 3:
         paises_representados = "No disponible para este dataset"
     else:
         paises_representados = df_filtrado["country"].nunique()
 
-    if clave_dataset == 2 or clave_dataset == 1:
+    if clave == 2 or clave == 1:
         provincias_representadas = "No disponible para este dataset"
     else:
         provincias_representadas = df_filtrado["stateProvince"].nunique()

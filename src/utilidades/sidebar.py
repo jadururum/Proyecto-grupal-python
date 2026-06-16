@@ -28,7 +28,7 @@ def configurar_sidebar():
         st.session_state["fecha_hora_seleccion"] = datetime.now().strftime("%d/%m/%Y %H:%M:%S") # Agregado para el ejercicio 1.C
 
 # Parte 2- Ejercicio 1.C
-def indicador_sidebar():
+def indicador_sidebar(df):
     """
     Agrega en el sidebar un indicador con la info del dataset seleccionado.
     """
@@ -38,14 +38,15 @@ def indicador_sidebar():
     if "dataset_elegido" in st.session_state:
         clave = st.session_state["dataset_elegido"]
         nombre = DATASETS_INFO[clave]["nombre"]
-        cantidad_registros = DATASETS_INFO[clave]["cant"]
+        cantidad_registros = len(df)
         fecha_hora = st.session_state.get("fecha_hora_seleccion", "Fecha no disponible")
         
         st.sidebar.write(f"**Nombre del dataset:** {nombre}")
         st.sidebar.write(f"**Cantidad de registros:** {cantidad_registros}")
         st.sidebar.write(f"**Fecha y hora de selección:** {fecha_hora}")
-
-
+    else:
+        st.sidebar.info("No hay dataset seleccionado.")
+# Parte 2 - Parte del ejercicio 6.A
 def mostrar_sidebar():
     """
      Muestra los links de navegación en el sidebar.

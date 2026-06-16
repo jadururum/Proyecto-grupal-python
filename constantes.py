@@ -36,7 +36,7 @@ DATASETS_INFO = {
     3 : {
         "nombre" : "IADIZA",
         "PATH" : BASE/"raw_datasets" /"iadiza"/"occurrence.txt",
-        "PATH_SALIDA": BASE / "raw_datasets" / "IADIZA" / "occurrence.txt",
+        "PATH_SALIDA": BASE / "processed_datasets" / "iadiza" / "occurrence.txt",
         "encoding" : "UTF-8",
         "separador" : "\t",
         "cant" : 2365,

@@ -3,12 +3,17 @@ import csv
 import pandas as pd
 import datetime as dt
 from pathlib import Path
-from src.utilidades import configurar_sidebar, indicador_sidebar, mostrar_sidebar
+from src.utilidades import configurar_sidebar, indicador_sidebar, mostrar_sidebar,cargar_dataset
 from constantes import DATASETS_INFO
+
 
 mostrar_sidebar()
 configurar_sidebar()
-indicador_sidebar()
+
+clave=st.session_state.get("dataset_elegido")
+df=cargar_dataset(clave)
+
+indicador_sidebar(df)
 
 #Esta es la pagina de Estado
 st.header('Estado del Sistema')

@@ -10,10 +10,14 @@ from src.visualizacion import generar_mapa_colores
 from streamlit_folium import st_folium
 from src.validaciones_individuales import validad_latitud, validad_longitud
 
-# Configuracion
+
 mostrar_sidebar()
 configurar_sidebar()
-indicador_sidebar()
+# Configuracion
+clave=st.session_state.get("dataset_elegido")
+df=cargar_dataset(clave)
+
+indicador_sidebar(df)
 
 # Sesión
 clave_dataset = st.session_state.get("dataset_elegido")
