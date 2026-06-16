@@ -1,5 +1,5 @@
 from datetime import datetime
-from pathlib import Path
+from constantes import PATH_LOG
 
 # Ejercicio 7.A
 def obtener_fecha_y_hora_actual():
@@ -26,7 +26,7 @@ def registrar_en_log(dataset_actual, operacion, cantidad, error = 0):
     else:
        linea = f"{fecha} | {dataset_actual['nombre']} | {operacion} | 0 registros | ERROR \n"
     try:
-        with open(Path('..')/"logs"/"operations.log", "a", encoding=dataset_actual["encoding"]) as f:
+        with open(PATH_LOG, "a", encoding=dataset_actual["encoding"]) as f:
             f.write(linea)
     except FileNotFoundError:
         print("No se encontró la carpeta 'logs'.")

@@ -2,9 +2,8 @@ import streamlit as st
 import csv
 import pandas as pd
 import datetime as dt
-from pathlib import Path
 from src.utilidades import configurar_sidebar, indicador_sidebar, mostrar_sidebar,cargar_dataset
-from constantes import DATASETS_INFO
+from constantes import DATASETS_INFO, PATH_LOG
 
 
 mostrar_sidebar()
@@ -18,7 +17,7 @@ indicador_sidebar(df)
 #Esta es la pagina de Estado
 st.header('Estado del Sistema')
 
-logs_path = Path() /"logs"/"operations.log"
+logs_path = PATH_LOG
 
 key_actual = st.session_state.get("dataset_elegido")
 nombre_actual = DATASETS_INFO[key_actual]["nombre"]

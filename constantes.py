@@ -48,6 +48,7 @@ DATASETS_INFO = {
     },
 }
 
+PATH_LOG = BASE/"logs"/"operations.log"
 
 #Constante con los codigos alfa 2 de todos los paises posibles, se usa solo para el ejercicio 3E
 CODIGOS_PAISES = ["AD", "AE", "AF", "AG", "AI", "AL", "AM", "AO", "AQ", "AR", "AS", "AT", "AU", "AW", "AX", "AZ", 
