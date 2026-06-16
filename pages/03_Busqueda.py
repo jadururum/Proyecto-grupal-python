@@ -1,6 +1,7 @@
 import streamlit as st
 import pandas as pd
 import csv 
+import math
 from constantes import DATASETS_INFO
 from src.utilidades import obtener_fecha_y_hora_actual, configurar_sidebar, indicador_sidebar, busqueda_por_texto_libre, filtrar_dataframe, cargar_dataset, mostrar_sidebar
 
@@ -98,23 +99,39 @@ st.subheader("Resultados de la búsqueda") #agrego un subtitulo
 
 #cargo en una lista, las columnas de interes, seleccionadas por nosotros, tambien con casos por cada dataset
 if clave_dataset == 1:
-    columnas_relevantes = ["scientificName", "country", "eventDate", "recordedBy", "latitudeDecimal","longitudeDecimal" ]
-if clave_dataset == 2 :
-    columnas_relevantes = ["scientificName", "publishingCountry", "eventDate", "recordedBy","decimalLatitude","decimalLongitude"] 
-if clave_dataset == 3:
-    columnas_relevantes = ["scientificName", "eventDate", "recordedBy","decimalLatitude","decimalLongitude" ]
+    columnas_relevantes = ["scientificName", "country", "eventDate", "recordedBy", "latitudeDecimal", "longitudeDecimal"]
+elif clave_dataset == 2:
+    columnas_relevantes = ["scientificName", "publishingCountry", "eventDate", "recordedBy", "decimalLatitude", "decimalLongitude"]
+elif clave_dataset == 3:
+    columnas_relevantes = ["scientificName", "eventDate", "recordedBy", "decimalLatitude", "decimalLongitude"]
+else:
+    columnas_relevantes = []  # caso clave_dataset invalida
 
 if not desactivar:
     st.write(f"Cantidad de registros encontrados: {len(df_filtrado)}") #muestro la cantidad de registros que contiene el dataset filtrado
     df_mostrar = df_filtrado[columnas_relevantes] #guardo en una variable los datos que contienen esas columnas dentro del dataset
-    st.dataframe(df_mostrar, use_container_width=True) #muestro el dataset con las columnas de interes en la pagina, de forma interactiva
-    # Acceso al detalle
-    registro_id = st.selectbox("Selecciona un índice", df_mostrar.index) #se le muestra al usuario los indices de los registros del dataset, y el usuario selecciona el que quiere visualizar.
-    if registro_id:
-        detalle_registro= df_mostrar.loc[registro_id]
-        st.write(detalle_registro) #muestra en la pagina, el  registro seleccionado del dataset
-else:
-    st.dataframe()
+
+# Cantidad de registros por página
+registros_por_pagina = 5
+total_registros = len(df_mostrar)
+total_paginas = math.ceil(total_registros / registros_por_pagina)
+
+# Selector de página
+pagina = st.number_input("Página:", min_value=1, max_value=total_paginas, value=1)
+
+# Calcular inicio y fin
+inicio = (pagina - 1) * registros_por_pagina
+fin = inicio + registros_por_pagina
+
+# Muestro solo los registros de esa página
+st.dataframe(df_mostrar.iloc[inicio:fin], use_container_width=True)
+
+st.write(f"Mostrando página {pagina} de {total_paginas}") 
+# Acceso al detalle
+registro_id = st.selectbox("Selecciona un índice", df_mostrar.index) #se le muestra al usuario los indices de los registros del dataset, y el usuario selecciona el que quiere visualizar.
+detalle_registro= df_mostrar.loc[registro_id]
+st.write(detalle_registro) #muestra en la pagina, el  registro seleccionado del dataset
+
 
 #Ejercicio 2.D
 st.subheader("Exportar resultados de la búsqueda") #agrego un subtitulo
