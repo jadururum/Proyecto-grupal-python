@@ -218,14 +218,15 @@ def validacion_de_cambios(dataset_actual, fila, cambios):
             return False, error
 
     #Buscar latitud y longitud
-    lat = next(x for x in list(nueva_fila.keys()) if x in ["decimalLatitude", "latitudeDecimal"])
-    lon = next(x for x in list(nueva_fila.keys()) if x in ["decimalLongitude", "longitudeDecimal"])
+    lat = next((x for x in list(nueva_fila.keys()) if x in ["decimalLatitude", "latitudeDecimal"]), None)
+    lon = next((x for x in list(nueva_fila.keys()) if x in ["decimalLongitude", "longitudeDecimal"]), None )
 
     #Validacion de consistencias
-    valido, error = posee_lat_lon(nueva_fila[lat], nueva_fila[lon])  #B
-    if not valido: return False, error
+    if lat is not None and lon is not None:
+        valido, error = posee_lat_lon(nueva_fila[lat], nueva_fila[lon])  #B
+        if not valido: return False, error
 
-    valido, error = coordenadas_en_rango(nueva_fila[lat], nueva_fila[lon])  #H
-    if not valido: return False, error
+        valido, error = coordenadas_en_rango(nueva_fila[lat], nueva_fila[lon])  #H
+        if not valido: return False, error
 
     return True, "Los cambios son validos."
