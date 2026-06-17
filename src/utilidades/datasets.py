@@ -50,6 +50,9 @@ def return_total_records(dataset_actual):
         return sum(1 for fila in csv_reader)
 
 def cargar_dataset(dataset_actual):
+    """
+    Recibe el nombre del dataset y lo carga como DataFrame de pandas (si no existe el procesado, carga el original)
+    """
     info = DATASETS_INFO[dataset_actual]
     path = info.get("PATH_SALIDA") or info.get("PATH")
     df = pd.read_csv(
