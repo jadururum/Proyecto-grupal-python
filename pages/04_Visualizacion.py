@@ -34,7 +34,7 @@ if clave_dataset:
     nivel_taxonomico(df)
 
     # Ejercicio 3.D (Parte 2)  
-    datos_completitud(config_dataset)
+    datos_completitud(df)
     
 else:
     st.warning("Por favor, selecciona un dataset en el menú lateral.")

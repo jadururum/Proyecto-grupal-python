@@ -105,3 +105,17 @@ def eliminar_por_condicion(df,columna,operador,valor):
     df_resultado = df[~filtro]
 
     return preview, df_resultado
+
+
+def porcentaje_columnas_df(df):
+    """
+    Calcula el porcentaje de valores vacíos por columna a partir de un DataFrame.
+    """
+    total_filas = len(df)
+    porcentaje = {}
+    
+    for col in df.columns:
+        vacios = df[col].isna().sum() + (df[col].astype(str).str.strip() == "").sum()
+        porcentaje[col] = (vacios / total_filas) * 100 if total_filas > 0 else 0.0
+    
+    return porcentaje

@@ -2,9 +2,7 @@ import streamlit as st
 import pandas as pd
 import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
-
-from src.exploracion_de_datos import procentaje_columnas
-
+from src.utilidades import porcentaje_columnas_df
 def cantidad_de_localidades(df):
     """
     Genera un gráfico de barras en Streamlit con la cantidad de registros por ubicación.
@@ -77,7 +75,7 @@ def grafico_registros_anual(df):
     cuántos registros fueron excluidos por tener fechas inválidas o nulas.
     """
     #   convertir la columna a fecha
-    df["eventDate"] = pd.to_datetime(df["eventDate"], errors="coerce") #errors="coerce" convierte los valores inválidos a nulo
+    df["eventDate"] = pd.to_datetime(df["eventDate"], errors="coerce", utc=True) #errors="coerce" convierte los valores inválidos a nulo
     
     #   extraigo el año
     df["year"] = df["eventDate"].dt.year
@@ -102,25 +100,25 @@ def grafico_registros_anual(df):
     plt.close(fig)
     
 
-def datos_completitud(dataset_actual):
+def datos_completitud(df):
     """
     Calcula el porcentaje de completitud(valores no nulos) por columna para un dataset.
     """
-    dict_nulos = procentaje_columnas(dataset_actual)
+    dict_nulos = porcentaje_columnas_df(df)
     
     # Transformamos ya que queremos completitud
     datos_completitud = {col: (100.0 - val) for col, val in dict_nulos.items()}
     
     # Creamos el DataFrame
-    df = pd.DataFrame(list(datos_completitud.items()), columns=['Columna', 'Completitud'])
+    df_completitud = pd.DataFrame(list(datos_completitud.items()), columns=['Columna', 'Completitud'])
     
     # Ordenamos de mayor a menor completitud
-    df = df.sort_values(by='Completitud', ascending=True)
+    df_completitud = df_completitud.sort_values(by='Completitud', ascending=True)
     
-    df_filtrado = df[df['Completitud'] > 0]
+    df_filtrado = df_completitud[df_completitud['Completitud'] > 0]
 
     if df_filtrado.empty:
-        df_filtrado = df
+        df_filtrado = df_completitud
 
     fig, ax = plt.subplots(figsize=(10,12))
 
