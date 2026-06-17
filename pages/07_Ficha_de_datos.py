@@ -109,6 +109,7 @@ if texto and columna and clave_dataset:
             id_ocurrencia = str(registro[col_id_dataset])
 
             info_ds = DATASETS_INFO.get(clave_dataset)
+            nombre_ds = info_ds.get("nombre")
             path_media = info_ds.get("PATH_MEDIA") if info_ds else None
 
             if path_media and path_media.exists():
@@ -123,6 +124,9 @@ if texto and columna and clave_dataset:
                         formato = str(archivo.get("format", "")).lower()  
                         titulo = archivo.get("title", "Elemento multimedia sin título") 
 
+                        if nombre_ds == "xenocanto" and ("image" in formato or ruta.endswith(('.jpg', '.jpeg', '.png', '.gif'))):
+                            continue
+
                         st.write(f"🎬 {titulo}")
 
                         if "image" in formato or ruta.endswith(('.jpg', '.jpeg', '.png', '.gif')):
@@ -130,7 +134,7 @@ if texto and columna and clave_dataset:
                         elif "audio" in formato or ruta.endswith(('.mp3', '.wav', '.ogg')):
                             st.audio(ruta)
                         else:
-                            st.info(f"El formato del archivo ({formato}) no se puede previsualizar directamente.")
+                            st.info(f"El formato del archivo ({formato}) no se puede previsualizar directamente.")                        
                 else:
                     st.info("No hay multimedia para esta ocurrencia.")
             else:
