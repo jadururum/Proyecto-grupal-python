@@ -54,7 +54,7 @@ def cargar_dataset(dataset_actual):
     Recibe el nombre del dataset y lo carga como DataFrame de pandas (si no existe el procesado, carga el original)
     """
     info = DATASETS_INFO[dataset_actual]
-    path = info.get("PATH_SALIDA") or info.get("PATH")
+    path = info["PATH_SALIDA"] if info["PATH_SALIDA"].exists() else info.get("PATH")
     df = pd.read_csv(
         path,
         sep=info["separador"],
