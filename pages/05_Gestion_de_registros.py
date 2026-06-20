@@ -1,6 +1,6 @@
 import streamlit as st
 
-from src.utilidades import configurar_sidebar, indicador_sidebar, cargar_dataset, eliminar_por_valores, eliminar_por_condicion, eliminar_por_id, mostrar_sidebar
+from src.utilidades import configurar_sidebar, indicador_sidebar, cargar_dataset, eliminar_por_valores, eliminar_por_condicion, eliminar_por_id, mostrar_sidebar, registrar_en_log
 from src.validaciones_individuales import validar_registro, validacion_de_cambios
 from src.gestion_de_registros import insertar_registro_streamlit, actualizar_multiples_campos
 from constantes import DATASETS_INFO
@@ -147,11 +147,11 @@ if clave_dataset:
 
     if modo == "ID único":
 
-        columna_id = st.selectbox("Columna ID",df.columns,key="columna_id")
+        #columna_id = st.selectbox("Columna ID",df.columns,key="columna_id")
         valor_id = st.text_input("Valor ID", key="text_valor")
 
         if valor_id:
-            preview, df_resultado = (eliminar_por_id(df,columna_id,valor_id,))
+            preview, df_resultado = (eliminar_por_id(df,id_dataset,valor_id,))
 
     elif modo == "Valores de columna":
         columna = st.selectbox("Columna",df.columns,key="columna_valores" )
@@ -171,7 +171,7 @@ if clave_dataset:
             try:
                 valor = float(valor)
             except:
-                pass
+                st.warning(f"El valor ingresado no es numerico")
             #si es un numero, filtro
             preview, df_resultado = (eliminar_por_condicion(df,columna,operador,valor))
 
@@ -182,7 +182,10 @@ if clave_dataset:
         st.write(f"Registros afectados: {len(preview)}")
         #muestro las primeras 50 ocurrencias
         st.dataframe(preview.head(50))
-
+    else:
+        st.subheader("Vista previa")
+        st.write(f"Registros afectados: 0")
+        st.dataframe()
     #confirmacion de eliminacion
     if st.button("Eliminar registros"):
         st.session_state["confirmar_eliminacion"] = True
@@ -193,9 +196,14 @@ if clave_dataset:
         with col1:
             if st.button("Sí, eliminar definitivamente",key="confirmar_si"):
                 #Solo si se confirma la eliminacion, se eliminan los registros y se actualiza en processed_datasets
-                df_resultado.to_csv(dataset_actual["PATH_SALIDA"],sep=dataset_actual["separador"],index=False,encoding=dataset_actual["encoding"])
-                st.success(f"Se eliminaron {len(preview)} registros.")
-                st.session_state["confirmar_eliminacion"] = False
+                try:
+                    df_resultado.to_csv(dataset_actual["PATH_SALIDA"],sep=dataset_actual["separador"],index=False,encoding=dataset_actual["encoding"])
+                    registrar_en_log(dataset_actual, "ELIMINACION", len(preview))
+                    st.success(f"Se eliminaron {len(preview)} registros.")
+                    st.session_state["confirmar_eliminacion"] = False
+                except Exception as e:
+                    registrar_en_log(dataset_actual, "ELIMINACION", len(preview), 1)
+                    st.error(f"Error en la eliminacion. No se eliminó ningún registro {e})")
         with col2:
             if st.button("Cancelar",key="confirmar_no"):
                 st.session_state["confirmar_eliminacion"] = False

@@ -16,52 +16,45 @@ def busqueda_por_texto_libre(dataset, columna, texto):
 def filtrar_dataframe(df, filtros):
     """Esta funcion recibe un dataframe y un diccionario con los filtros a usar para dicho dataframe, y retorna uno nuevo con solo los registros que cumplan con dichos filtros"""
     
-    clave_dataset = st.session_state.get("dataset_elegido")
+    #cargo el datagrame y su clave
     df_filtrado = df.copy()
-    # eliminar filas vacias, solo teniendo en cuenta los filtros
-    df_filtrado = df_filtrado.dropna(
-        subset=[
-        "scientificName",
-        "recordedBy",
-        "eventDate"
-    ])
-    # filtrado de nombre cientifico
-    if "nombre" in filtros:
-        if filtros["nombre"]:
-            df_filtrado = df_filtrado[df_filtrado["scientificName"].isin(filtros["nombre"])]
-    # filtrado de observador
-    if "observador" in filtros:
-        texto = filtros["observador"]
-        if texto:
-            df_filtrado = df_filtrado[df_filtrado["recordedBy"].str.contains(texto,case=False,na=False)]
+    clave_dataset = st.session_state.get("dataset_elegido")
 
-    # filtrado de paises
-    if "pais" in filtros:
-        if filtros["pais"]:
-            #aca uso un caso especial ya que el dataset de inaturalist usa otro nombre para el campo
-            if clave_dataset == 2:
-                df_filtrado = df_filtrado[df_filtrado["publishingCountry"].isin(filtros["pais"])]
-                df_filtrado = df_filtrado.dropna(subset=["publishingCountry"])
-            else:
-                df_filtrado = df_filtrado[df_filtrado["country"].isin(filtros["pais"])]
-                df_filtrado = df_filtrado.dropna(subset=["country"])
+    #defino la columna del pais segun el dataset
+    if clave_dataset == 2:
+        col_pais = "publishingCountry"
+    else:
+        col_pais = "country"
 
-    # filtrado de provincias
-    if "provincia" in filtros:
-        if filtros["provincia"]:
-            df_filtrado = df_filtrado[df_filtrado["stateProvince"].isin(filtros["provincia"])]
+    #creo un diccionario con las funciones de filtros
+    config_filtros = {
+        "nombre": ("scientificName", lambda d, col, val: d[d[col].isin(val)]),
+        "observador": ("recordedBy", lambda d, col, val: d[d[col].str.contains(val, case=False, na=False)]),
+        "pais": (col_pais, lambda d, col, val: d[d[col].isin(val)])
+    }
 
-    # convertir columna a fecha
-    df_filtrado["eventDate"] = pd.to_datetime(df_filtrado["eventDate"],errors="coerce", utc="True")
+    #esta lista guarda los nombres de las columnas  que voy a filtrar
+    columnas_a_limpiar = []
+    
+    for clave in filtros:
+        #si la clave esta en el diccionario y el filtro no esta vacio
+        if clave in config_filtros and filtros[clave]:
+            nombre_columna = config_filtros[clave][0]
+            #guardo el nombre de la columna
+            columnas_a_limpiar.append(nombre_columna)
 
-    # eliminar fechas invalidas
-    df_filtrado = df_filtrado.dropna(subset=["eventDate"])
-    # filtrado de fechas
-    if "fecha_inicio" in filtros and "fecha_fin" in filtros:
-        # primero convierto las fechas de inicio y fin a mismo formato
-        inicio = pd.to_datetime(filtros["fecha_inicio"], utc="True")
-        fin = pd.to_datetime(filtros["fecha_fin"], utc="True")
-        # y hago el filtrado
-        df_filtrado = df_filtrado[(df_filtrado["eventDate"] >= inicio) & (df_filtrado["eventDate"] <= fin)]
+    #hago el dropna en las columnas que voy a filtrar
+    if len(columnas_a_limpiar) > 0:
+        df_filtrado = df_filtrado.dropna(subset=columnas_a_limpiar)
+
+    #y aplico los filtros
+    for clave in filtros:
+        if clave in config_filtros and filtros[clave]:
+            nombre_columna = config_filtros[clave][0]
+            funcion_filtro = config_filtros[clave][1]
+            valor = filtros[clave]
+            
+            #actualizo el df_filtrado con el resultado de la funcion lambda
+            df_filtrado = funcion_filtro(df_filtrado, nombre_columna, valor)
 
     return df_filtrado

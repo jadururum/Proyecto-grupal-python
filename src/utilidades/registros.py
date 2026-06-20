@@ -90,22 +90,23 @@ def eliminar_por_valores(df,columna,valores):
 
 def eliminar_por_condicion(df,columna,operador,valor):
     """Esta funcion eiminina todos los registros que cumplan cierta condicion, de una columna dada, retorna una preview con todos los registros encontrados, y un dataset sin dichos registros """
-    #diccionario de operadores para usar facilmente
+   # Diccionario que mapea el string del operador a una función lambda
     operadores = {
-        "==": df[columna] == valor,
-        "!=": df[columna] != valor,
-        ">": df[columna] > valor,
-        ">=": df[columna] >= valor,
-        "<": df[columna] < valor,
-        "<=": df[columna] <= valor
+        "==": lambda d, col, val: d[col] == val,
+        "!=": lambda d, col, val: d[col] != val,
+        ">":  lambda d, col, val: d[col] > val,
+        ">=": lambda d, col, val: d[col] >= val,
+        "<":  lambda d, col, val: d[col] < val,
+        "<=": lambda d, col, val: d[col] <= val
     }
-
-    filtro = operadores[operador]
+    
+    # Aplico la funcion lambda correspondiente pasandole los parametros
+    filtro = operadores[operador](df, columna, valor)
+    
     preview = df[filtro]
     df_resultado = df[~filtro]
-
+    
     return preview, df_resultado
-
 
 def porcentaje_columnas_df(df):
     """
