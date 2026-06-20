@@ -136,6 +136,12 @@ if clave_dataset:
     #Eliminacion de registros, ej 4.D
     st.title("Eliminación de registros")
 
+    #inicio las variables en la sesion para que no se borren
+    if "preview" not in st.session_state:
+        st.session_state["preview"] = None
+    if "df_resultado" not in st.session_state:
+        st.session_state["df_resultado"] = None
+
     #selector de modos de eliminacion
     modo = st.radio("Modo de eliminación",
             [
@@ -152,6 +158,9 @@ if clave_dataset:
 
         if valor_id:
             preview, df_resultado = (eliminar_por_id(df,id_dataset,valor_id,))
+            #guardo las variables aca para usarlas despues
+            st.session_state["preview"] = preview
+            st.session_state["df_resultado"] = df_resultado
 
     elif modo == "Valores de columna":
         columna = st.selectbox("Columna",df.columns,key="columna_valores" )
@@ -159,6 +168,8 @@ if clave_dataset:
 
         if valores:
             preview, df_resultado = (eliminar_por_valores(df,columna,valores))
+            st.session_state["preview"] = preview
+            st.session_state["df_resultado"] = df_resultado
 
     elif modo == "Condición":
         columna = st.selectbox("Columna",df.columns,key="columna_condicion")
@@ -170,40 +181,65 @@ if clave_dataset:
         #intento convertir a numero
             try:
                 valor = float(valor)
+                #si es un numero, filtro
+                preview, df_resultado = (eliminar_por_condicion(df,columna,operador,valor))
+                st.session_state["preview"] = preview
+                st.session_state["df_resultado"] = df_resultado
             except:
                 st.warning(f"El valor ingresado no es numerico")
-            #si es un numero, filtro
-            preview, df_resultado = (eliminar_por_condicion(df,columna,operador,valor))
 
-    #si tengo una preview (o sea si ya intente hacer la eliminacion)
-    if "preview" in locals():
+    #si tengo una preview en la sesion (o sea si ya intente hacer la eliminacion)
+    if st.session_state["preview"] is not None:
         #muestro la vista previa y su informacion
         st.subheader("Vista previa")
-        st.write(f"Registros afectados: {len(preview)}")
+        st.write(f"Registros afectados: {len(st.session_state['preview'])}")
         #muestro las primeras 50 ocurrencias
-        st.dataframe(preview.head(50))
+        st.dataframe(st.session_state["preview"].head(50))
     else:
         st.subheader("Vista previa")
         st.write(f"Registros afectados: 0")
         st.dataframe()
+
     #confirmacion de eliminacion
-    if st.button("Eliminar registros"):
-        st.session_state["confirmar_eliminacion"] = True
+    if st.session_state["preview"] is not None:
+        if st.button("Eliminar registros"):
+            st.session_state["confirmar_eliminacion"] = True
 
     if st.session_state.get("confirmar_eliminacion", False):
-        st.warning(f"¿Estás seguro de que querés eliminar {len(preview)} registros?")
+        
+        #saco los datos de la sesion para no perderlos en el rerun
+        preview_actual = st.session_state["preview"]
+        df_resultado_actual = st.session_state["df_resultado"]
+        
+        st.warning(f"¿Estás seguro de que querés eliminar {len(preview_actual)} registros?")
         col1, col2 = st.columns(2)
+        
         with col1:
             if st.button("Sí, eliminar definitivamente",key="confirmar_si"):
-                #Solo si se confirma la eliminacion, se eliminan los registros y se actualiza en processed_datasets
+                #Solo si se confirma la eliminacion, se eliminan los registros y se actualiza
+                
+                path_salida = dataset_actual["PATH_SALIDA"]
                 try:
-                    df_resultado.to_csv(dataset_actual["PATH_SALIDA"],sep=dataset_actual["separador"],index=False,encoding=dataset_actual["encoding"])
-                    registrar_en_log(dataset_actual, "ELIMINACION", len(preview))
-                    st.success(f"Se eliminaron {len(preview)} registros.")
+                    #guardo el dataset modificado
+                    df_resultado_actual.to_csv(
+                        path_salida,
+                        sep=dataset_actual["separador"],
+                        index=False,
+                        encoding=dataset_actual["encoding"]
+                    )
+                     
+                    registrar_en_log(dataset_actual, "ELIMINACION", len(preview_actual))
+                    st.success(f"Se eliminaron {len(preview_actual)} registros.")
+                    
+                    #limpio todo despues de terminar
                     st.session_state["confirmar_eliminacion"] = False
+                    st.session_state["preview"] = None
+                    st.session_state["df_resultado"] = None
+                    
                 except Exception as e:
-                    registrar_en_log(dataset_actual, "ELIMINACION", len(preview), 1)
-                    st.error(f"Error en la eliminacion. No se eliminó ningún registro {e})")
+                    registrar_en_log(dataset_actual, "ELIMINACION", len(preview_actual), 1)
+                    st.error(f"Error en la eliminacion. No se eliminó ningún registro ({e})")
+                    
         with col2:
             if st.button("Cancelar",key="confirmar_no"):
                 st.session_state["confirmar_eliminacion"] = False
