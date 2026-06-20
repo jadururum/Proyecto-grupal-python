@@ -10,10 +10,14 @@ from src.visualizacion import generar_mapa_colores
 from streamlit_folium import st_folium
 from src.validaciones_individuales import validad_latitud, validad_longitud
 
-# Configuracion
+
 mostrar_sidebar()
 configurar_sidebar()
-indicador_sidebar()
+# Configuracion
+clave=st.session_state.get("dataset_elegido")
+df=cargar_dataset(clave)
+
+indicador_sidebar(df)
 
 # Sesión
 clave_dataset = st.session_state.get("dataset_elegido")
@@ -50,12 +54,7 @@ if texto and columna and clave_dataset:
     mapa_colores = generar_mapa_colores(df_valido, criterios)
     
     # Construccion del mapa
-    attr = (
-    '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> '
-    'contributors, &copy; <a href="https://cartodb.com/attributions">CartoDB</a>'
-    )
-    tiles = 'https://wms.ign.gob.ar/geoserver/gwc/service/tms/1.0.0/capabaseargenmap@EPSG%3A3857@png/{z}/{x}/{-y}.png'
-    mapa = folium.Map(location=[-34, -64], zoom_start=4, tiles=tiles, attr=attr)
+    mapa = folium.Map(location=[-34, -64], zoom_start=4)
     
     for idx, fila in df_filtrado.iterrows():  
         lat = str(fila.get(col_lat, ""))
@@ -110,6 +109,7 @@ if texto and columna and clave_dataset:
             id_ocurrencia = str(registro[col_id_dataset])
 
             info_ds = DATASETS_INFO.get(clave_dataset)
+            nombre_ds = info_ds.get("nombre")
             path_media = info_ds.get("PATH_MEDIA") if info_ds else None
 
             if path_media and path_media.exists():
@@ -124,6 +124,9 @@ if texto and columna and clave_dataset:
                         formato = str(archivo.get("format", "")).lower()  
                         titulo = archivo.get("title", "Elemento multimedia sin título") 
 
+                        if nombre_ds == "xenocanto" and ("image" in formato or ruta.endswith(('.jpg', '.jpeg', '.png', '.gif'))):
+                            continue
+
                         st.write(f"🎬 {titulo}")
 
                         if "image" in formato or ruta.endswith(('.jpg', '.jpeg', '.png', '.gif')):
@@ -131,7 +134,7 @@ if texto and columna and clave_dataset:
                         elif "audio" in formato or ruta.endswith(('.mp3', '.wav', '.ogg')):
                             st.audio(ruta)
                         else:
-                            st.info(f"El formato del archivo ({formato}) no se puede previsualizar directamente.")
+                            st.info(f"El formato del archivo ({formato}) no se puede previsualizar directamente.")                        
                 else:
                     st.info("No hay multimedia para esta ocurrencia.")
             else:
