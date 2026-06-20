@@ -16,11 +16,13 @@ def configurar_sidebar():
         st.session_state["fecha_hora_seleccion"] = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
 
     #selector en el side bar
-    dataset_elegido = st.sidebar.selectbox(
-        "Elegí un dataset",
-        options = list(DATASETS_INFO.keys()),
-        index=list(DATASETS_INFO.keys()).index(st.session_state["dataset_elegido"])
-    )
+    opciones = {info["nombre"]: clave for clave, info in DATASETS_INFO.items()}
+    nombre_elegido = st.sidebar.selectbox(
+    "Elegí un dataset",
+    options=list(opciones.keys())
+)
+
+    dataset_elegido = opciones[nombre_elegido]  # convierte el nombre a la key numérica
 
     #   Cargar y guardar en session_state
     if dataset_elegido !=st.session_state.get("dataset_elegido"):
