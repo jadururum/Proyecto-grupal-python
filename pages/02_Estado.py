@@ -91,3 +91,5 @@ with st.expander("Ver Logs", expanded=True): #uso un expander para que no estén
         col2.metric("Inserciones", inserciones)
         col3.metric("Actualizaciones", actualizaciones)
         col4.metric("Eliminaciones", eliminaciones)
+    else:
+        st.info('No hay operaciones registradas')
