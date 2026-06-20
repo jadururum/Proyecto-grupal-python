@@ -10,7 +10,7 @@ from src.visualizacion import generar_mapa_colores
 from streamlit_folium import st_folium
 from src.validaciones_individuales import validad_latitud, validad_longitud
 
-
+# Configuracion
 mostrar_sidebar()
 configurar_sidebar()
 # Configuracion
@@ -54,7 +54,12 @@ if texto and columna and clave_dataset:
     mapa_colores = generar_mapa_colores(df_valido, criterios)
     
     # Construccion del mapa
-    mapa = folium.Map(location=[-34, -64], zoom_start=4)
+    attr = (
+    '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> '
+    'contributors, &copy; <a href="https://cartodb.com/attributions">CartoDB</a>'
+    )
+    tiles = 'https://wms.ign.gob.ar/geoserver/gwc/service/tms/1.0.0/capabaseargenmap@EPSG%3A3857@png/{z}/{x}/{-y}.png'
+    mapa = folium.Map(location=[-34, -64], zoom_start=4, tiles=tiles, attr=attr)
     
     for idx, fila in df_filtrado.iterrows():  
         lat = str(fila.get(col_lat, ""))
@@ -134,7 +139,7 @@ if texto and columna and clave_dataset:
                         elif "audio" in formato or ruta.endswith(('.mp3', '.wav', '.ogg')):
                             st.audio(ruta)
                         else:
-                            st.info(f"El formato del archivo ({formato}) no se puede previsualizar directamente.")                        
+                            st.info(f"El formato del archivo ({formato}) no se puede previsualizar directamente.")
                 else:
                     st.info("No hay multimedia para esta ocurrencia.")
             else:
